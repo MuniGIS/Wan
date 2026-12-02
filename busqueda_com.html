@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Municipalidad de Wanchaq - Censo Empresarial</title>
+  <link rel="stylesheet" href="https://js.arcgis.com/4.30/esri/themes/light/main.css" />
+  <style>
+    :root {
+      --font-scale: 1;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f7f8;
+      color: #202124;
+      font-size: calc(15px * var(--font-scale));
+    }
+
+    /* Encabezado institucional estilo Wanchaq */
+    .muni-header {
+      background: linear-gradient(90deg, #071324 0%, #0b2239 58%, #0a3d36 100%);
+      color: #ffffff;
+      padding: 20px 24px 18px;
+      box-shadow: 0 4px 16px rgba(7, 19, 36, 0.18);
+    }
+    .muni-header-inner {
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+    .muni-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .muni-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .muni-icon-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: rgba(16, 82, 76, 0.65);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #2dd4bf;
+    }
+    .muni-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .muni-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+    .muni-subtitle {
+      margin: 5px 0 0;
+      font-size: 14px;
+      color: #9fb3c8;
+    }
+    .btn-letra-grande {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 10px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 96px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-letra-grande:hover,
+    .btn-letra-grande.activo {
+      background: rgba(45, 212, 191, 0.18);
+      border-color: #2dd4bf;
+    }
+    .btn-letra-grande .aplus {
+      font-size: 18px;
+      font-weight: 800;
+      color: #2dd4bf;
+      line-height: 1.1;
+    }
+    .btn-letra-grande .etiqueta {
+      font-size: 11px;
+      color: #dbeafe;
+    }
+
+    /* Contenedor principal */
+    .contenedor-app {
+      max-width: 1150px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .buscador {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto auto;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 850px) {
+      .buscador {
+        grid-template-columns: 1fr;
+      }
+      .muni-header-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .muni-title {
+        font-size: 22px;
+      }
+    }
+    input {
+      padding: 10px 12px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      font-size: 1em;
+      background: #fff;
+    }
+    button.btn-accion {
+      padding: 10px 18px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: none;
+      background: #1a73e8;
+      color: #fff;
+      font-size: 1em;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    button.btn-accion:hover {
+      background: #1557b0;
+    }
+    .btn-limpiar {
+      background: #e8eaed !important;
+      color: #202124 !important;
+    }
+    .btn-limpiar:hover {
+      background: #dadce0 !important;
+    }
+    .btn-secundario {
+      background: #5f6368 !important;
+      font-size: 0.88em !important;
+      padding: 7px 12px !important;
+    }
+    .btn-secundario:hover {
+      background: #3c4043 !important;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 850px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    #viewDiv {
+      height: 540px;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #dadce0;
+      background: #fff;
+      position: sticky;
+      top: 16px;
+    }
+    .lista-panel {
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .resumen-barra {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .card:hover {
+      border-color: #1a73e8;
+    }
+    .card.activa {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.25);
+      background: #f0f6ff;
+    }
+    .nombre {
+      font-size: 1.05em;
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+    .detalle {
+      font-size: 0.88em;
+      color: #5f6368;
+    }
+    a.btn-maps {
+      text-decoration: none;
+      background: #188038;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.88em;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    a.btn-maps:hover {
+      background: #13652b;
+    }
+  </style>
+  <script src="https://js.arcgis.com/4.30/"></script>
+</head>
+<body>
+
+  <header class="muni-header">
+    <div class="muni-header-inner">
+      <div class="muni-header-top">
+        <div class="muni-brand">
+          <div class="muni-icon-box" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10h18" />
+              <path d="M5 10v8" />
+              <path d="M9 10v8" />
+              <path d="M15 10v8" />
+              <path d="M19 10v8" />
+              <path d="M2 18h20" />
+              <path d="M12 3L2 9h20L12 3z" />
+            </svg>
+          </div>
+          <div>
+            <span class="muni-badge">ATENCIÓN 100% DIGITAL • SIN FILAS</span>
+            <h1 class="muni-title">Municipalidad de Wanchaq</h1>
+            <p class="muni-subtitle">Consulta georreferenciada del Censo Empresarial y rutas de acceso</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="btnLetraGrande"
+          class="btn-letra-grande"
+          onclick="alternarLetraGrande()"
+          title="Aumentar o restaurar tamaño de letra"
+        >
+          <span class="aplus">A+</span>
+          <span class="etiqueta">Letra Grande</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor-app">
+	<h2>Guia Comercial de Establecimientos Autorizados</h2>
+	<h3>Busqueda por Actividad y/o Nombre Comercial</h3>
+	
+    <div class="buscador">
+      <input
+        type="text"
+        id="actividadInput"
+        placeholder="Actividad (ej. Farmacia, Restaurante...)"
+        onkeydown="if(event.key === 'Enter') buscarEstablecimientos()"
+      />
+      <input
+        type="text"
+        id="nombreInput"
+        placeholder="Nombre comercial (ej. Botica, Juanita...)"
+        onkeydown="if(event.key === 'Enter') buscarEstablecimientos()"
+      />
+      <button type="button" class="btn-accion" onclick="buscarEstablecimientos()">Buscar</button>
+      <button type="button" class="btn-accion btn-limpiar" onclick="limpiarBusqueda()">Limpiar</button>
+    </div>
+
+    <div class="layout">
+      <div class="lista-panel">
+        <div class="resumen-barra">
+          <span id="contadorTexto">Ingresa al menos un criterio y haz clic en Buscar.</span>
+          <button id="btnTodos" type="button" class="btn-accion btn-secundario" style="display:none;" onclick="mostrarTodosFiltrados()">
+            Ver todos los filtrados
+          </button>
+        </div>
+        <div id="resultados"></div>
+      </div>
+
+      <div id="viewDiv"></div>
+    </div>
+  </main>
+
+  <script>
+    const LAYER_URL = "https://services9.arcgis.com/CDHCYWyoCFp7yjGr/arcgis/rest/services/Censo_Empresarial/FeatureServer/0";
+    const CAMPO_GIRO = "actividad";
+    const CAMPO_NOMBRE = "nombrecom";
+    const CAMPO_DIRECCION = "direccion";
+
+    let mapView, featureLayer;
+    let ultimoWhere = "";
+    let letraGrandeActiva = false;
+
+    function alternarLetraGrande() {
+      letraGrandeActiva = !letraGrandeActiva;
+      document.documentElement.style.setProperty("--font-scale", letraGrandeActiva ? "1.18" : "1");
+      document.getElementById("btnLetraGrande").classList.toggle("activo", letraGrandeActiva);
+    }
+
+    require([
+      "esri/Map",
+      "esri/views/MapView",
+      "esri/layers/FeatureLayer",
+      "esri/PopupTemplate"
+    ], (Map, MapView, FeatureLayer, PopupTemplate) => {
+
+      featureLayer = new FeatureLayer({
+        url: LAYER_URL,
+        outFields: ["*"],
+        definitionExpression: "1=0",
+        renderer: {
+          type: "simple",
+          symbol: {
+            type: "simple-marker",
+            style: "circle",
+            color: "#1a73e8",
+            size: "10px",
+            outline: {
+              color: "#ffffff",
+              width: 1.5
+            }
+          }
+        },
+        popupTemplate: new PopupTemplate({
+          title: `{${CAMPO_NOMBRE}}`,
+          content: `
+            <p><b>Actividad:</b> {${CAMPO_GIRO}}</p>
+            <p><b>Dirección:</b> {${CAMPO_DIRECCION}}</p>
+          `
+        })
+      });
+
+      const webmap = new Map({
+        basemap: "streets-navigation-vector",
+        layers: [featureLayer]
+      });
+
+      mapView = new MapView({
+        container: "viewDiv",
+        map: webmap,
+        center: [-71.9675, -13.5319],
+        zoom: 13
+      });
+    });
+
+    function limpiarBusqueda() {
+      document.getElementById("actividadInput").value = "";
+      document.getElementById("nombreInput").value = "";
+      document.getElementById("resultados").innerHTML = "";
+      document.getElementById("contadorTexto").textContent = "Ingresa al menos un criterio y haz clic en Buscar.";
+      document.getElementById("btnTodos").style.display = "none";
+      ultimoWhere = "";
+      if (featureLayer) featureLayer.definitionExpression = "1=0";
+      if (mapView) mapView.closePopup();
+    }
+
+    function obtenerLatLon(geom) {
+      if (!geom) return null;
+      if (typeof geom.x === "number" && typeof geom.y === "number") {
+        return { lat: geom.y, lon: geom.x };
+      }
+      if (Array.isArray(geom.rings) && geom.rings.length > 0 && geom.rings[0].length > 0) {
+        let sumLon = 0, sumLat = 0, count = 0;
+        for (const pt of geom.rings[0]) {
+          sumLon += pt[0];
+          sumLat += pt[1];
+          count++;
+        }
+        if (count > 0) return { lat: sumLat / count, lon: sumLon / count };
+      }
+      return null;
+    }
+
+    async function mostrarTodosFiltrados() {
+      if (!ultimoWhere || !featureLayer) return;
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("activa"));
+      featureLayer.definitionExpression = ultimoWhere;
+      mapView.closePopup();
+
+      const extentRes = await featureLayer.queryExtent({ where: ultimoWhere });
+      if (extentRes.count > 0 && extentRes.extent) {
+        await mapView.goTo(extentRes.extent.expand(1.2));
+      }
+    }
+
+    async function seleccionarEstablecimiento(itemData, cardElement) {
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("activa"));
+      cardElement.classList.add("activa");
+
+      if (!featureLayer || !mapView) return;
+
+      if (itemData.oid !== undefined && itemData.oid !== null) {
+        featureLayer.definitionExpression = `${itemData.oidField} = ${itemData.oid}`;
+      }
+
+      const query = featureLayer.createQuery();
+      if (itemData.oid !== undefined && itemData.oid !== null) {
+        query.where = `${itemData.oidField} = ${itemData.oid}`;
+      } else {
+        query.where = ultimoWhere;
+      }
+      query.returnGeometry = true;
+      query.outFields = ["*"];
+
+      const res = await featureLayer.queryFeatures(query);
+      if (res.features.length > 0) {
+        const feat = res.features[0];
+        await mapView.goTo({ target: feat.geometry, zoom: 17 });
+        mapView.openPopup({
+          features: [feat],
+          location: feat.geometry.centroid || feat.geometry
+        });
+      } else if (itemData.coords) {
+        await mapView.goTo({
+          center: [itemData.coords.lon, itemData.coords.lat],
+          zoom: 17
+        });
+      }
+    }
+
+    async function buscarEstablecimientos() {
+      const actTexto = document.getElementById("actividadInput").value.trim().replace(/'/g, "''");
+      const nomTexto = document.getElementById("nombreInput").value.trim().replace(/'/g, "''");
+
+      const contenedor = document.getElementById("resultados");
+      const contadorTexto = document.getElementById("contadorTexto");
+      const btnTodos = document.getElementById("btnTodos");
+
+      const condiciones = [];
+      if (actTexto) condiciones.push(`${CAMPO_GIRO} LIKE '%${actTexto}%'`);
+      if (nomTexto) condiciones.push(`${CAMPO_NOMBRE} LIKE '%${nomTexto}%'`);
+
+      if (condiciones.length === 0) {
+        contenedor.innerHTML = "<p>Ingresa una actividad, un nombre comercial o ambos para buscar.</p>";
+        contadorTexto.textContent = "Ingresa al menos un criterio y haz clic en Buscar.";
+        btnTodos.style.display = "none";
+        if (featureLayer) featureLayer.definitionExpression = "1=0";
+        return;
+      }
+
+      contenedor.innerHTML = "<p>Consultando establecimientos...</p>";
+      contadorTexto.textContent = "";
+      btnTodos.style.display = "none";
+
+      const whereClause = condiciones.join(" AND ");
+      ultimoWhere = whereClause;
+
+      const params = new URLSearchParams({
+        where: whereClause,
+        outFields: "*",
+        outSR: "4326",
+        returnGeometry: "true",
+        f: "json"
+      });
+
+      try {
+        const resp = await fetch(`${LAYER_URL}/query?${params.toString()}`);
+        const data = await resp.json();
+
+        if (data.error) {
+          contenedor.innerHTML = `<p style="color:#c5221f;">Error: ${data.error.message}</p>`;
+          return;
+        }
+
+        const features = data.features || [];
+        const oidField = data.objectIdFieldName || "OBJECTID";
+
+        if (features.length === 0) {
+          contenedor.innerHTML = "<p>No se encontraron establecimientos con los criterios ingresados.</p>";
+          if (featureLayer) featureLayer.definitionExpression = "1=0";
+          return;
+        }
+
+        contadorTexto.innerHTML = `<strong>${features.length}</strong> establecimiento(s) encontrado(s):`;
+        btnTodos.style.display = "inline-block";
+        contenedor.innerHTML = "";
+
+        if (featureLayer) {
+          featureLayer.definitionExpression = whereClause;
+        }
+
+        features.forEach((feat) => {
+          const attrs = feat.attributes || {};
+          const nombre = attrs[CAMPO_NOMBRE] || "Sin nombre comercial";
+          const giro = attrs[CAMPO_GIRO] || "Sin actividad";
+          const direccion = attrs[CAMPO_DIRECCION] || "";
+          const oid = attrs[oidField];
+          const coords = obtenerLatLon(feat.geometry);
+
+          const destino = coords
+            ? `${coords.lat},${coords.lon}`
+            : encodeURIComponent(`${nombre} ${direccion}`.trim());
+
+          const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${destino}&travelmode=driving`;
+
+          const itemData = { oid, oidField, coords, nombre, direccion };
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div>
+              <div class="nombre">${nombre}</div>
+              <div class="detalle"><strong>Actividad:</strong> ${giro}</div>
+              ${direccion ? `<div class="detalle"><strong>Dirección:</strong> ${direccion}</div>` : ""}
+            </div>
+            <a class="btn-maps" href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Cómo llegar</a>
+          `;
+
+          card.addEventListener("click", () => seleccionarEstablecimiento(itemData, card));
+          contenedor.appendChild(card);
+        });
+
+        if (featureLayer && mapView) {
+          const extentRes = await featureLayer.queryExtent({ where: whereClause });
+          if (extentRes.count > 0 && extentRes.extent) {
+            await mapView.goTo(extentRes.extent.expand(1.2));
+          }
+        }
+
+      } catch (err) {
+        console.error(err);
+        contenedor.innerHTML = "<p style='color:#c5221f;'>Error de conexión al consultar ArcGIS Online.</p>";
+      }
+    }
+  </script>
+</body>
+</html>
