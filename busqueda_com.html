@@ -9,6 +9,9 @@
     :root {
       --font-scale: 1;
     }
+    html {
+      scroll-behavior: smooth;
+    }
     body {
       font-family: Arial, sans-serif;
       margin: 0;
@@ -21,7 +24,7 @@
     .muni-header {
       background: linear-gradient(90deg, #071324 0%, #0b2239 58%, #0a3d36 100%);
       color: #ffffff;
-      padding: 20px 24px 18px;
+      padding: 18px 20px 16px;
       box-shadow: 0 4px 16px rgba(7, 19, 36, 0.18);
     }
     .muni-header-inner {
@@ -33,17 +36,17 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      padding-bottom: 16px;
+      padding-bottom: 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
     .muni-brand {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
     .muni-icon-box {
-      width: 58px;
-      height: 58px;
+      width: 54px;
+      height: 54px;
       border-radius: 14px;
       background: rgba(16, 82, 76, 0.65);
       border: 1px solid rgba(45, 212, 191, 0.35);
@@ -62,21 +65,21 @@
       color: #34d399;
       background: rgba(16, 185, 129, 0.16);
       border: 1px solid rgba(52, 211, 153, 0.35);
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .muni-title {
       margin: 0;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
       letter-spacing: -0.3px;
       line-height: 1.15;
       color: #ffffff;
     }
     .muni-subtitle {
-      margin: 5px 0 0;
-      font-size: 14px;
+      margin: 4px 0 0;
+      font-size: 13.5px;
       color: #9fb3c8;
     }
     .btn-letra-grande {
@@ -84,13 +87,13 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #ffffff;
       border-radius: 12px;
-      padding: 10px 16px;
+      padding: 9px 14px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      min-width: 96px;
+      min-width: 90px;
       transition: background 0.15s, border-color 0.15s;
     }
     .btn-letra-grande:hover,
@@ -112,26 +115,14 @@
     /* Contenedor principal */
     .contenedor-app {
       max-width: 1150px;
-      margin: 24px auto;
-      padding: 0 16px;
+      margin: 20px auto;
+      padding: 0 14px;
     }
     .buscador {
       display: grid;
       grid-template-columns: 1fr 1fr auto auto;
       gap: 8px;
       margin-bottom: 16px;
-    }
-    @media (max-width: 850px) {
-      .buscador {
-        grid-template-columns: 1fr;
-      }
-      .muni-header-top {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .muni-title {
-        font-size: 22px;
-      }
     }
     input {
       padding: 10px 12px;
@@ -141,7 +132,7 @@
       background: #fff;
     }
     button.btn-accion {
-      padding: 10px 18px;
+      padding: 10px 16px;
       cursor: pointer;
       border-radius: 6px;
       border: none;
@@ -163,22 +154,27 @@
     }
     .btn-secundario {
       background: #5f6368 !important;
-      font-size: 0.88em !important;
-      padding: 7px 12px !important;
+      font-size: 0.85em !important;
+      padding: 7px 11px !important;
     }
     .btn-secundario:hover {
       background: #3c4043 !important;
     }
+    .btn-ir-mapa {
+      background: #0f766e !important;
+      font-size: 0.85em !important;
+      padding: 7px 11px !important;
+      display: none;
+    }
+    .btn-ir-mapa:hover {
+      background: #115e59 !important;
+    }
+
     .layout {
       display: grid;
       grid-template-columns: 1fr 1.25fr;
       gap: 16px;
       align-items: start;
-    }
-    @media (max-width: 850px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
     }
     #viewDiv {
       height: 540px;
@@ -187,19 +183,56 @@
       border: 1px solid #dadce0;
       background: #fff;
       position: sticky;
-      top: 16px;
+      top: 12px;
     }
     .lista-panel {
       max-height: 540px;
       overflow-y: auto;
       padding-right: 4px;
     }
+
+    /* Ajustes específicos para celular */
+    @media (max-width: 850px) {
+      .buscador {
+        grid-template-columns: 1fr;
+      }
+      .muni-header-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .muni-title {
+        font-size: 21px;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      /* Mapa arriba de los resultados en celular */
+      #viewDiv {
+        order: -1;
+        position: static;
+        height: 320px;
+      }
+      .lista-panel {
+        max-height: none;
+        overflow-y: visible;
+      }
+      .btn-ir-mapa.visible {
+        display: inline-block;
+      }
+    }
+
     .resumen-barra {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       margin-bottom: 10px;
       gap: 8px;
+    }
+    .acciones-resumen {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .card {
       background: #fff;
@@ -210,7 +243,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
       cursor: pointer;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
@@ -222,6 +256,9 @@
       box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.25);
       background: #f0f6ff;
     }
+    .card-info {
+      flex: 1 1 200px;
+    }
     .nombre {
       font-size: 1.05em;
       font-weight: bold;
@@ -230,6 +267,22 @@
     .detalle {
       font-size: 0.88em;
       color: #5f6368;
+    }
+    .card-botones {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-ver-mapa {
+      background: #e8f0fe;
+      color: #1967d2;
+      border: 1px solid #aecbfa;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.85em;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
     }
     a.btn-maps {
       text-decoration: none;
@@ -270,15 +323,12 @@
             <p class="muni-subtitle">Consulta georreferenciada del Censo Empresarial y rutas de acceso</p>
           </div>
         </div>
-
+		  
       </div>
     </div>
   </header>
 
   <main class="contenedor-app">
-	<h2>Guia Comercial de Establecimientos Autorizados</h2>
-	<h3>Busqueda por Actividad y/o Nombre Comercial</h3>
-	
     <div class="buscador">
       <input
         type="text"
@@ -300,9 +350,14 @@
       <div class="lista-panel">
         <div class="resumen-barra">
           <span id="contadorTexto">Ingresa al menos un criterio y haz clic en Buscar.</span>
-          <button id="btnTodos" type="button" class="btn-accion btn-secundario" style="display:none;" onclick="mostrarTodosFiltrados()">
-            Ver todos los filtrados
-          </button>
+          <div class="acciones-resumen">
+            <button id="btnIrMapa" type="button" class="btn-accion btn-ir-mapa" onclick="irAlMapa()">
+              Ver mapa
+            </button>
+            <button id="btnTodos" type="button" class="btn-accion btn-secundario" style="display:none;" onclick="mostrarTodosFiltrados()">
+              Ver todos los filtrados
+            </button>
+          </div>
         </div>
         <div id="resultados"></div>
       </div>
@@ -320,6 +375,13 @@
     let mapView, featureLayer;
     let ultimoWhere = "";
     let letraGrandeActiva = false;
+
+    function irAlMapa() {
+      const mapaEl = document.getElementById("viewDiv");
+      if (mapaEl) {
+        mapaEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
 
     function alternarLetraGrande() {
       letraGrandeActiva = !letraGrandeActiva;
@@ -379,6 +441,7 @@
       document.getElementById("resultados").innerHTML = "";
       document.getElementById("contadorTexto").textContent = "Ingresa al menos un criterio y haz clic en Buscar.";
       document.getElementById("btnTodos").style.display = "none";
+      document.getElementById("btnIrMapa").classList.remove("visible");
       ultimoWhere = "";
       if (featureLayer) featureLayer.definitionExpression = "1=0";
       if (mapView) mapView.closePopup();
@@ -411,6 +474,7 @@
       if (extentRes.count > 0 && extentRes.extent) {
         await mapView.goTo(extentRes.extent.expand(1.2));
       }
+      if (window.innerWidth <= 850) irAlMapa();
     }
 
     async function seleccionarEstablecimiento(itemData, cardElement) {
@@ -418,6 +482,10 @@
       cardElement.classList.add("activa");
 
       if (!featureLayer || !mapView) return;
+
+      if (window.innerWidth <= 850) {
+        irAlMapa();
+      }
 
       if (itemData.oid !== undefined && itemData.oid !== null) {
         featureLayer.definitionExpression = `${itemData.oidField} = ${itemData.oid}`;
@@ -455,6 +523,7 @@
       const contenedor = document.getElementById("resultados");
       const contadorTexto = document.getElementById("contadorTexto");
       const btnTodos = document.getElementById("btnTodos");
+      const btnIrMapa = document.getElementById("btnIrMapa");
 
       const condiciones = [];
       if (actTexto) condiciones.push(`${CAMPO_GIRO} LIKE '%${actTexto}%'`);
@@ -464,6 +533,7 @@
         contenedor.innerHTML = "<p>Ingresa una actividad, un nombre comercial o ambos para buscar.</p>";
         contadorTexto.textContent = "Ingresa al menos un criterio y haz clic en Buscar.";
         btnTodos.style.display = "none";
+        btnIrMapa.classList.remove("visible");
         if (featureLayer) featureLayer.definitionExpression = "1=0";
         return;
       }
@@ -471,6 +541,7 @@
       contenedor.innerHTML = "<p>Consultando establecimientos...</p>";
       contadorTexto.textContent = "";
       btnTodos.style.display = "none";
+      btnIrMapa.classList.remove("visible");
 
       const whereClause = condiciones.join(" AND ");
       ultimoWhere = whereClause;
@@ -503,6 +574,7 @@
 
         contadorTexto.innerHTML = `<strong>${features.length}</strong> establecimiento(s) encontrado(s):`;
         btnTodos.style.display = "inline-block";
+        btnIrMapa.classList.add("visible");
         contenedor.innerHTML = "";
 
         if (featureLayer) {
@@ -528,12 +600,15 @@
           const card = document.createElement("div");
           card.className = "card";
           card.innerHTML = `
-            <div>
+            <div class="card-info">
               <div class="nombre">${nombre}</div>
               <div class="detalle"><strong>Actividad:</strong> ${giro}</div>
               ${direccion ? `<div class="detalle"><strong>Dirección:</strong> ${direccion}</div>` : ""}
             </div>
-            <a class="btn-maps" href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Cómo llegar</a>
+            <div class="card-botones">
+              <button type="button" class="btn-ver-mapa">Ver en mapa</button>
+              <a class="btn-maps" href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Cómo llegar</a>
+            </div>
           `;
 
           card.addEventListener("click", () => seleccionarEstablecimiento(itemData, card));
