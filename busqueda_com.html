@@ -6,9 +6,6 @@
   <title>Municipalidad de Wanchaq - Censo Empresarial</title>
   <link rel="stylesheet" href="https://js.arcgis.com/4.30/esri/themes/light/main.css" />
   <style>
-    :root {
-      --font-scale: 1;
-    }
     html {
       scroll-behavior: smooth;
     }
@@ -17,7 +14,7 @@
       margin: 0;
       background: #f4f7f8;
       color: #202124;
-      font-size: calc(15px * var(--font-scale));
+      font-size: 15px;
     }
 
     /* Encabezado institucional estilo Wanchaq */
@@ -33,7 +30,7 @@
     }
     .muni-header-top {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
       gap: 16px;
       padding-bottom: 14px;
@@ -82,35 +79,6 @@
       font-size: 13.5px;
       color: #9fb3c8;
     }
-    .btn-letra-grande {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      border-radius: 12px;
-      padding: 9px 14px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      min-width: 90px;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .btn-letra-grande:hover,
-    .btn-letra-grande.activo {
-      background: rgba(45, 212, 191, 0.18);
-      border-color: #2dd4bf;
-    }
-    .btn-letra-grande .aplus {
-      font-size: 18px;
-      font-weight: 800;
-      color: #2dd4bf;
-      line-height: 1.1;
-    }
-    .btn-letra-grande .etiqueta {
-      font-size: 11px;
-      color: #dbeafe;
-    }
 
     /* Contenedor principal */
     .contenedor-app {
@@ -128,7 +96,7 @@
       padding: 10px 12px;
       border: 1px solid #dadce0;
       border-radius: 6px;
-      font-size: 1em;
+      font-size: 15px;
       background: #fff;
     }
     button.btn-accion {
@@ -138,7 +106,7 @@
       border: none;
       background: #1a73e8;
       color: #fff;
-      font-size: 1em;
+      font-size: 15px;
       font-weight: bold;
       white-space: nowrap;
     }
@@ -152,22 +120,23 @@
     .btn-limpiar:hover {
       background: #dadce0 !important;
     }
-    .btn-secundario {
-      background: #5f6368 !important;
-      font-size: 0.85em !important;
-      padding: 7px 11px !important;
-    }
-    .btn-secundario:hover {
-      background: #3c4043 !important;
-    }
-    .btn-ir-mapa {
+    .btn-ver-mapa-general {
       background: #0f766e !important;
-      font-size: 0.85em !important;
-      padding: 7px 11px !important;
+      font-size: 13.5px !important;
+      padding: 8px 14px !important;
       display: none;
     }
-    .btn-ir-mapa:hover {
+    .btn-ver-mapa-general:hover {
       background: #115e59 !important;
+    }
+    .btn-ver-lista {
+      background: #5f6368 !important;
+      font-size: 13.5px !important;
+      padding: 8px 14px !important;
+      display: none;
+    }
+    .btn-ver-lista:hover {
+      background: #3c4043 !important;
     }
 
     .layout {
@@ -191,14 +160,10 @@
       padding-right: 4px;
     }
 
-    /* Ajustes específicos para celular */
+    /* En móvil: lista primero, mapa debajo */
     @media (max-width: 850px) {
       .buscador {
         grid-template-columns: 1fr;
-      }
-      .muni-header-top {
-        flex-direction: column;
-        align-items: flex-start;
       }
       .muni-title {
         font-size: 21px;
@@ -206,18 +171,13 @@
       .layout {
         grid-template-columns: 1fr;
       }
-      /* Mapa arriba de los resultados en celular */
       #viewDiv {
-        order: -1;
         position: static;
-        height: 320px;
+        height: 360px;
       }
       .lista-panel {
         max-height: none;
         overflow-y: visible;
-      }
-      .btn-ir-mapa.visible {
-        display: inline-block;
       }
     }
 
@@ -226,12 +186,16 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       gap: 8px;
+      background: #ffffff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #dadce0;
     }
     .acciones-resumen {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .card {
@@ -260,29 +224,13 @@
       flex: 1 1 200px;
     }
     .nombre {
-      font-size: 1.05em;
+      font-size: 16px;
       font-weight: bold;
       margin-bottom: 3px;
     }
     .detalle {
-      font-size: 0.88em;
+      font-size: 13px;
       color: #5f6368;
-    }
-    .card-botones {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .btn-ver-mapa {
-      background: #e8f0fe;
-      color: #1967d2;
-      border: 1px solid #aecbfa;
-      border-radius: 6px;
-      padding: 7px 10px;
-      font-size: 0.85em;
-      font-weight: bold;
-      cursor: pointer;
-      white-space: nowrap;
     }
     a.btn-maps {
       text-decoration: none;
@@ -290,7 +238,7 @@
       color: #fff;
       padding: 8px 12px;
       border-radius: 6px;
-      font-size: 0.88em;
+      font-size: 13px;
       font-weight: bold;
       white-space: nowrap;
     }
@@ -323,13 +271,11 @@
             <p class="muni-subtitle">Consulta georreferenciada del Censo Empresarial y rutas de acceso</p>
           </div>
         </div>
-		  
       </div>
     </div>
   </header>
 
   <main class="contenedor-app">
-	<h2>Guia Comercial de establecimientos autorizados</h2>
     <div class="buscador">
       <input
         type="text"
@@ -348,21 +294,23 @@
     </div>
 
     <div class="layout">
+      <!-- 1. LISTA PRIMERO -->
       <div class="lista-panel">
         <div class="resumen-barra">
           <span id="contadorTexto">Ingresa al menos un criterio y haz clic en Buscar.</span>
           <div class="acciones-resumen">
-            <button id="btnIrMapa" type="button" class="btn-accion btn-ir-mapa" onclick="irAlMapa()">
+            <button id="btnVerMapa" type="button" class="btn-accion btn-ver-mapa-general" onclick="verMapaGeneral()">
               Ver mapa
             </button>
-            <button id="btnTodos" type="button" class="btn-accion btn-secundario" style="display:none;" onclick="mostrarTodosFiltrados()">
-              Ver todos los filtrados
+            <button id="btnVerLista" type="button" class="btn-accion btn-ver-lista" onclick="mostrarTodosFiltrados()">
+              Ver toda la lista
             </button>
           </div>
         </div>
         <div id="resultados"></div>
       </div>
 
+      <!-- 2. MAPA DEBAJO EN MÓVIL / DERECHA EN PC -->
       <div id="viewDiv"></div>
     </div>
   </main>
@@ -375,19 +323,13 @@
 
     let mapView, featureLayer;
     let ultimoWhere = "";
-    let letraGrandeActiva = false;
+    let totalResultados = 0;
 
     function irAlMapa() {
       const mapaEl = document.getElementById("viewDiv");
       if (mapaEl) {
-        mapaEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        mapaEl.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-    }
-
-    function alternarLetraGrande() {
-      letraGrandeActiva = !letraGrandeActiva;
-      document.documentElement.style.setProperty("--font-scale", letraGrandeActiva ? "1.18" : "1");
-      document.getElementById("btnLetraGrande").classList.toggle("activo", letraGrandeActiva);
     }
 
     require([
@@ -441,9 +383,10 @@
       document.getElementById("nombreInput").value = "";
       document.getElementById("resultados").innerHTML = "";
       document.getElementById("contadorTexto").textContent = "Ingresa al menos un criterio y haz clic en Buscar.";
-      document.getElementById("btnTodos").style.display = "none";
-      document.getElementById("btnIrMapa").classList.remove("visible");
+      document.getElementById("btnVerMapa").style.display = "none";
+      document.getElementById("btnVerLista").style.display = "none";
       ultimoWhere = "";
+      totalResultados = 0;
       if (featureLayer) featureLayer.definitionExpression = "1=0";
       if (mapView) mapView.closePopup();
     }
@@ -465,9 +408,15 @@
       return null;
     }
 
-    async function mostrarTodosFiltrados() {
+    async function verMapaGeneral() {
       if (!ultimoWhere || !featureLayer) return;
-      document.querySelectorAll(".card").forEach(c => c.classList.remove("activa"));
+      document.querySelectorAll(".card").forEach(c => {
+        c.style.display = "flex";
+        c.classList.remove("activa");
+      });
+      document.getElementById("btnVerLista").style.display = "none";
+      document.getElementById("contadorTexto").innerHTML = `<strong>${totalResultados}</strong> establecimiento(s) encontrado(s):`;
+
       featureLayer.definitionExpression = ultimoWhere;
       mapView.closePopup();
 
@@ -475,21 +424,51 @@
       if (extentRes.count > 0 && extentRes.extent) {
         await mapView.goTo(extentRes.extent.expand(1.2));
       }
-      if (window.innerWidth <= 850) irAlMapa();
+      irAlMapa();
+    }
+
+    async function mostrarTodosFiltrados() {
+      if (!ultimoWhere || !featureLayer) return;
+      document.querySelectorAll(".card").forEach(c => {
+        c.style.display = "flex";
+        c.classList.remove("activa");
+      });
+      document.getElementById("btnVerLista").style.display = "none";
+      document.getElementById("contadorTexto").innerHTML = `<strong>${totalResultados}</strong> establecimiento(s) encontrado(s):`;
+
+      featureLayer.definitionExpression = ultimoWhere;
+      mapView.closePopup();
+
+      const extentRes = await featureLayer.queryExtent({ where: ultimoWhere });
+      if (extentRes.count > 0 && extentRes.extent) {
+        await mapView.goTo(extentRes.extent.expand(1.2));
+      }
     }
 
     async function seleccionarEstablecimiento(itemData, cardElement) {
-      document.querySelectorAll(".card").forEach(c => c.classList.remove("activa"));
-      cardElement.classList.add("activa");
+      document.querySelectorAll(".card").forEach(c => {
+        if (c === cardElement) {
+          c.style.display = "flex";
+          c.classList.add("activa");
+        } else {
+          c.style.display = "none";
+          c.classList.remove("activa");
+        }
+      });
+
+      const btnVerLista = document.getElementById("btnVerLista");
+      btnVerLista.textContent = `Ver toda la lista (${totalResultados})`;
+      btnVerLista.style.display = "inline-block";
+      document.getElementById("contadorTexto").innerHTML = `Mostrando <strong>1</strong> de ${totalResultados}:`;
 
       if (!featureLayer || !mapView) return;
 
-      if (window.innerWidth <= 850) {
-        irAlMapa();
-      }
-
       if (itemData.oid !== undefined && itemData.oid !== null) {
         featureLayer.definitionExpression = `${itemData.oidField} = ${itemData.oid}`;
+      }
+
+      if (window.innerWidth <= 850) {
+        irAlMapa();
       }
 
       const query = featureLayer.createQuery();
@@ -523,8 +502,8 @@
 
       const contenedor = document.getElementById("resultados");
       const contadorTexto = document.getElementById("contadorTexto");
-      const btnTodos = document.getElementById("btnTodos");
-      const btnIrMapa = document.getElementById("btnIrMapa");
+      const btnVerMapa = document.getElementById("btnVerMapa");
+      const btnVerLista = document.getElementById("btnVerLista");
 
       const condiciones = [];
       if (actTexto) condiciones.push(`${CAMPO_GIRO} LIKE '%${actTexto}%'`);
@@ -533,16 +512,16 @@
       if (condiciones.length === 0) {
         contenedor.innerHTML = "<p>Ingresa una actividad, un nombre comercial o ambos para buscar.</p>";
         contadorTexto.textContent = "Ingresa al menos un criterio y haz clic en Buscar.";
-        btnTodos.style.display = "none";
-        btnIrMapa.classList.remove("visible");
+        btnVerMapa.style.display = "none";
+        btnVerLista.style.display = "none";
         if (featureLayer) featureLayer.definitionExpression = "1=0";
         return;
       }
 
       contenedor.innerHTML = "<p>Consultando establecimientos...</p>";
       contadorTexto.textContent = "";
-      btnTodos.style.display = "none";
-      btnIrMapa.classList.remove("visible");
+      btnVerMapa.style.display = "none";
+      btnVerLista.style.display = "none";
 
       const whereClause = condiciones.join(" AND ");
       ultimoWhere = whereClause;
@@ -566,6 +545,7 @@
 
         const features = data.features || [];
         const oidField = data.objectIdFieldName || "OBJECTID";
+        totalResultados = features.length;
 
         if (features.length === 0) {
           contenedor.innerHTML = "<p>No se encontraron establecimientos con los criterios ingresados.</p>";
@@ -574,8 +554,7 @@
         }
 
         contadorTexto.innerHTML = `<strong>${features.length}</strong> establecimiento(s) encontrado(s):`;
-        btnTodos.style.display = "inline-block";
-        btnIrMapa.classList.add("visible");
+        btnVerMapa.style.display = "inline-block";
         contenedor.innerHTML = "";
 
         if (featureLayer) {
@@ -606,10 +585,7 @@
               <div class="detalle"><strong>Actividad:</strong> ${giro}</div>
               ${direccion ? `<div class="detalle"><strong>Dirección:</strong> ${direccion}</div>` : ""}
             </div>
-            <div class="card-botones">
-              <button type="button" class="btn-ver-mapa">Ver en mapa</button>
-              <a class="btn-maps" href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Cómo llegar</a>
-            </div>
+            <a class="btn-maps" href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Cómo llegar</a>
           `;
 
           card.addEventListener("click", () => seleccionarEstablecimiento(itemData, card));
