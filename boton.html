@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Botón de Alerta 3s</title>
+  <title>Botón de Alerta - Municipalidad de Wanchaq</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -18,7 +18,7 @@
       --err: #f87171;
     }
 
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
@@ -47,9 +47,18 @@
     .top-bar {
       width: 100%;
       display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .org-header {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text);
     }
 
     .gps-badge {
@@ -94,8 +103,11 @@
       background: var(--red-active);
     }
 
-    .hold-btn:disabled {
-      opacity: 0.55;
+    .hold-btn:disabled,
+    .hold-btn.locked {
+      opacity: 0.45;
+      background: #475569;
+      box-shadow: none;
       cursor: not-allowed;
     }
 
@@ -157,8 +169,9 @@
     }
 
     .phone-row.missing {
-      border-color: rgba(245, 158, 11, 0.45);
+      border-color: rgba(245, 158, 11, 0.55);
       color: var(--warn);
+      font-weight: 600;
     }
 
     .link-btn {
@@ -177,7 +190,6 @@
       color: var(--muted);
     }
 
-    /* Modal discreto para configurar celular fuera de emergencia */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -257,6 +269,7 @@
 <body>
   <div class="app">
     <div class="top-bar">
+      <h1 class="org-header">Municipalidad de Wanchaq</h1>
       <div id="gpsBadge" class="gps-badge">Obteniendo ubicación...</div>
     </div>
 
@@ -276,7 +289,7 @@
 
     <div class="footer-zone">
       <div id="phoneRow" class="phone-row missing">
-        <span id="phoneLabel">Celular no configurado</span>
+        <span id="phoneLabel">Celular obligatorio no configurado</span>
         <button id="editPhoneBtn" class="link-btn" type="button">Configurar</button>
       </div>
       <div class="footer-note">
@@ -287,9 +300,9 @@
 
   <div id="phoneModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="phoneModalTitle">
     <div class="modal-card">
-      <h3 id="phoneModalTitle">Número de celular</h3>
+      <h3 id="phoneModalTitle">Número de celular (Obligatorio)</h3>
       <p>
-        Se guarda en este navegador para enviarlo automáticamente en una alerta rápida sin perder tiempo escribiendo.
+        Debes registrar tu número de celular para habilitar el botón de alerta y permitir la comunicación en caso de emergencia.
       </p>
       <input
         id="phoneInput"
@@ -315,12 +328,9 @@
         tipo: "tipo_alerta",
         precision: "precision_m",
         fecha: "fecha_hora",
-        telefono: "telefono",
-        lat: "lat",
-        lon: "lon"
+        telefono: "telefono"
       },
-      valorTipo: "ALERTA_RAPIDA",
-      sinTelefonoValor: "NO_REGISTRADO"
+      valorTipo: "ALERTA_RAPIDA"
     };
 
     const PHONE_STORAGE_KEY = "alerta_3s_celular_v1";
@@ -351,6 +361,11 @@
       }
     }
 
+    function hasValidPhone() {
+      const digits = getSavedPhone().replace(/\D/g, "");
+      return digits.length >= 6;
+    }
+
     function setSavedPhone(val) {
       const cleaned = (val || "").replace(/[^\d+\-\s()]/g, "").trim();
       try {
@@ -367,14 +382,22 @@
 
     function renderPhoneUI() {
       const phone = getSavedPhone();
-      if (phone) {
+      if (hasValidPhone()) {
         phoneLabel.textContent = `Celular: ${phone}`;
         editPhoneBtn.textContent = "Cambiar";
         phoneRow.classList.remove("missing");
+        holdBtn.classList.remove("locked");
+        holdBtn.innerHTML = "PRESIONAR<br />PARA ENVIAR";
+        if (!isSending && !isCooldown) {
+          setStatus("Mantén presionado 3 segundos sin soltar.");
+        }
       } else {
-        phoneLabel.textContent = "Celular no configurado";
+        phoneLabel.textContent = "Celular obligatorio no configurado";
         editPhoneBtn.textContent = "Configurar";
         phoneRow.classList.add("missing");
+        holdBtn.classList.add("locked");
+        holdBtn.innerHTML = "REGISTRA TU<br />CELULAR";
+        setStatus("Configura tu número de celular abajo para activar la alerta.", "warn");
       }
     }
 
@@ -430,7 +453,9 @@
         (err) => {
           gpsBadge.classList.remove("ready");
           gpsBadge.textContent = "GPS pendiente / sin permiso";
-          setStatus(`Activa el GPS o permiso de ubicación (${err.message}).`, "warn");
+          if (hasValidPhone()) {
+            setStatus(`Activa el GPS o permiso de ubicación (${err.message}).`, "warn");
+          }
         },
         {
           enableHighAccuracy: true,
@@ -461,26 +486,22 @@
     }
 
     async function postToArcGIS(coords) {
-      const phoneValue = getSavedPhone() || CONFIG.sinTelefonoValor;
-      const latNum = Number(coords.lat.toFixed(6));
-      const lonNum = Number(coords.lng.toFixed(6));
+      const phoneValue = getSavedPhone();
+      if (!hasValidPhone()) {
+        throw new Error("Número de celular no registrado.");
+      }
 
       const attributes = {
         [CONFIG.fields.tipo]: CONFIG.valorTipo,
         [CONFIG.fields.precision]: Math.round(coords.acc),
         [CONFIG.fields.fecha]: Date.now(),
-        [CONFIG.fields.lat]: latNum,
-        [CONFIG.fields.lon]: lonNum
+        [CONFIG.fields.telefono]: phoneValue
       };
-
-      if (CONFIG.fields.telefono) {
-        attributes[CONFIG.fields.telefono] = phoneValue;
-      }
 
       const feature = {
         geometry: {
-          x: lonNum,
-          y: latNum,
+          x: coords.lng,
+          y: coords.lat,
           spatialReference: { wkid: 4326 }
         },
         attributes
@@ -518,6 +539,12 @@
 
     async function triggerSend() {
       if (isSending || isCooldown) return;
+
+      if (!hasValidPhone()) {
+        setStatus("Debes registrar tu número de celular antes de enviar.", "err");
+        openPhoneModal();
+        return;
+      }
 
       isSending = true;
       holdBtn.disabled = true;
@@ -575,6 +602,12 @@
       e.preventDefault();
       if (isSending || isCooldown || holdStart !== null) return;
 
+      if (!hasValidPhone()) {
+        setStatus("Registra tu número de celular primero.", "warn");
+        openPhoneModal();
+        return;
+      }
+
       holdStart = performance.now();
       holdBtn.classList.add("holding");
       setStatus("Mantén presionado hasta completar 3 segundos...");
@@ -587,7 +620,7 @@
       animFrame = null;
       holdStart = null;
       holdBtn.classList.remove("holding");
-      if (!isCooldown) {
+      if (!isCooldown && hasValidPhone()) {
         meterFill.style.width = "0%";
         setStatus("Se soltó antes de 3 segundos. Vuelve a mantener presionado.");
       }
