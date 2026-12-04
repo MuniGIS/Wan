@@ -417,17 +417,27 @@
                     </button>
 
                     <!-- 5. Edificacion en construccion -->
-                    <button type="button" class="tarjeta-cat cat-cables" onclick="seleccionarCategoria(this, 'Edificacion en construccion')">
-                        <div class="cabecera-tarjeta">
-                            <span class="circulo-check"></span>
-                            <span class="etiqueta-cat">Edificacion en construccion</span>
-                        </div>
-                        <div class="ilustracion-cat">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
-                            </svg>
-                        </div>
-                    </button>
+					<button type="button" class="tarjeta-cat cat-cables" onclick="seleccionarCategoria(this, 'Edificacion en construccion')">
+						<div class="cabecera-tarjeta">
+							<span class="circulo-check"></span>
+							<span class="etiqueta-cat">Edificacion en construccion</span>
+						</div>
+						<div class="ilustracion-cat">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<!-- Edificio principal -->
+								<path d="M3 21h18"></path>
+								<path d="M5 21V7l8-4v18"></path>
+								<path d="M19 21V11l-6-4"></path>
+								<!-- Ventanas / niveles -->
+								<path d="M9 9v.01"></path>
+								<path d="M9 13v.01"></path>
+								<path d="M9 17v.01"></path>
+								<!-- Grúa / estructura en obra -->
+								<path d="M17 11V4h4"></path>
+								<path d="M19 4v4"></path>
+							</svg>
+						</div>
+					</button>
 
                     <!-- 6. Calles oscuras -->
                     <button type="button" class="tarjeta-cat cat-oscuras" onclick="seleccionarCategoria(this, 'Calles oscuras')">
