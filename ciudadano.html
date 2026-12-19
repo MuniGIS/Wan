@@ -53,16 +53,16 @@
             flex-direction: column;
             gap: 16px;
         }
-
-        .mensaje-titulo {
+		
+		.mensaje-titulo {
 			color: var(--accent-black);
 			font-weight: 700;
 			font-size: 0.8rem;
 			line-height: 1.4;
 			text-align: center;
 		}
-		
-		.mensaje-intro {
+
+        .mensaje-intro {
             color: var(--accent-blue);
             font-weight: 700;
             font-size: 0.98rem;
@@ -339,11 +339,11 @@
         </div>
 		<img src="https://MuniGIS.github.io/Wan/imagenes/LogoWanchaq.png" alt="Logo Wanchaq" style="display: block; margin: 0 auto; max-width: 50%; height: auto;">
         <main class="cuerpo-form">
-            <p class="mensaje-titulo">
-				<br> Gestion 2027-2030
+			<p class="mensaje-titulo">
+                Gestion 2027-2030
             </p>
 			
-			<p class="mensaje-intro">
+            <p class="mensaje-intro">
                 Con tu participación nos ayudas a identificar los diversos problemas que se presentan en nuestro distrito.
             </p>
 
@@ -400,7 +400,7 @@
                     </button>
 
                     <!-- 4. Autos mal estacionados -->
-                    <button type="button" class="tarjeta-cat cat-autos" onclick="seleccionarCategoria(this, 'Autos mal estacionados')">
+                    <button type="button" class="tarjeta-cat cat-autos" onclick="seleccionarCategoria(this, 'Vehiculos estacionados')">
                         <div class="cabecera-tarjeta">
                             <span class="circulo-check"></span>
                             <span class="etiqueta-cat">Autos mal estacionados</span>
@@ -457,7 +457,7 @@
 
             <!-- Fotografía -->
             <div class="panel-bloque">
-                <p class="texto-contacto">Fotografía del incidente (opcional)</p>
+                <p class="texto-contacto">Fotografía del incidente<span class="asterisco">*</span></p>
                 <div class="fila-foto">
                     <input type="file" id="input-foto" accept="image/*" capture="environment" style="display: none;" onchange="alSeleccionarFoto(event)">
                     <button type="button" class="btn-foto" onclick="document.getElementById('input-foto').click()">
@@ -496,8 +496,8 @@
             "Baches en Vias": "MUCHAS GRACIAS POR TU PARTICIPACION, ATENDEREMOS TU REPORTE MAXIMO EN 7 DIAS HABILES",
             "Acumulacion de Basura": "MUCHAS GRACIAS POR TU PARTICIPACION, ATENDEREMOS TU REPORTE MAXIMO EN 12 HORAS",
             "Areas verdes descuidadas": "MUCHAS GRACIAS POR TU PARTICIPACION, ATENDEREMOS TU REPORTE MAXIMO EN 12 HORAS",
-            "Autos mal estacionados": "MUCHAS GRACIAS POR TU PARTICIPACION, ENVIAREMOS LA GRUA EN UNOS MOMENTOS",
-            "Edificacion en construccion": "MUCHAS GRACIAS POR TU PARTICIPACION, ENVIAREMOS A FISCALIZACION  LA BREVEDAD POSIBLE",
+            "Vehiculos estacionados": "MUCHAS GRACIAS POR TU PARTICIPACION, ENVIAREMOS LA GRUA EN UNOS MOMENTOS",
+            "Edificacion en construccion": "MUCHAS GRACIAS POR TU PARTICIPACION, ENVIAREMOS A FISCALIZACION A LA BREVEDAD POSIBLE",
             "Calles oscuras": "MUCHAS GRACIAS POR TU PARTICIPACION, APOYAREMOS SU PEDIDO SOLICITANDO LA INTERVENCION DE ELECTROSUR ESTE"
         };
 
@@ -634,6 +634,11 @@
                 return;
             }
 
+            if (!archivoFotoSeleccionado) {
+                mostrarMensaje("⚠️ La fotografía del incidente es obligatoria. Toma o elige una foto antes de reportar.", "estado-error");
+                return;
+            }
+
             const categoriaEnviada = categoriaSeleccionada;
             const mensajeExito = obtenerMensajeExito(categoriaEnviada);
 
@@ -688,23 +693,18 @@
                 if (resultado.addResults && resultado.addResults[0].success) {
                     const objectId = resultado.addResults[0].objectId;
 
-                    if (archivoFotoSeleccionado) {
-                        mostrarMensaje(`🖼️ Adjuntando foto al reporte #${objectId}...`, "estado-cargando");
-                        const resFoto = await subirAdjunto(objectId, archivoFotoSeleccionado);
+                    mostrarMensaje(`🖼️ Adjuntando foto al reporte #${objectId}...`, "estado-cargando");
+                    const resFoto = await subirAdjunto(objectId, archivoFotoSeleccionado);
 
-                        if (resFoto.addAttachmentResult && resFoto.addAttachmentResult.success) {
-                            mostrarMensaje(`${mensajeExito} (Reporte #${objectId})`, "estado-exito");
-                            limpiarFormulario();
-                        } else {
-                            const detalleErr =
-                                (resFoto.addAttachmentResult && resFoto.addAttachmentResult.error && (resFoto.addAttachmentResult.error.description || resFoto.addAttachmentResult.error.message)) ||
-                                (resFoto.error && (resFoto.error.description || resFoto.error.message)) ||
-                                "No se pudo adjuntar la foto.";
-                            mostrarMensaje(`${mensajeExito} — Reporte #${objectId} creado, pero falló la foto: ${detalleErr}`, "estado-error");
-                        }
-                    } else {
+                    if (resFoto.addAttachmentResult && resFoto.addAttachmentResult.success) {
                         mostrarMensaje(`${mensajeExito} (Reporte #${objectId})`, "estado-exito");
                         limpiarFormulario();
+                    } else {
+                        const detalleErr =
+                            (resFoto.addAttachmentResult && resFoto.addAttachmentResult.error && (resFoto.addAttachmentResult.error.description || resFoto.addAttachmentResult.error.message)) ||
+                            (resFoto.error && (resFoto.error.description || resFoto.error.message)) ||
+                            "No se pudo adjuntar la foto.";
+                        mostrarMensaje(`⚠️ Reporte #${objectId} creado, pero falló la foto: ${detalleErr}`, "estado-error");
                     }
                 } else {
                     const errorMsg = resultado.error ? resultado.error.message : "Revisa los permisos de la capa.";
