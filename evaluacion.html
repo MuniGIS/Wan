@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tótem de Evaluación de Atención Ciudadana</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'kiosk': '0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04)',
+            'kiosk-hover': '0 20px 35px -8px rgba(15, 23, 42, 0.14), 0 8px 16px -6px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Evitar selección de texto accidental en pantallas táctiles */
+    body {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    /* Animaciones suaves entre pantallas */
+    .step-fade {
+      animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Efecto de rebote sutil en estrellas */
+    .star-btn {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease;
+    }
+    .star-btn:active {
+      transform: scale(0.88);
+    }
+    .star-btn.active {
+      transform: scale(1.1);
+    }
+
+    /* Animación de la barra de progreso de reinicio */
+    .progress-fill {
+      transition: width 0.1s linear;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col justify-between antialiased overflow-x-hidden">
+
+  <!-- Barra Superior Institucional -->
+  <header class="w-full bg-white border-b border-slate-200/80 shadow-sm sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md shrink-0">
+          <!-- Ícono institucional -->
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+            Atención Ciudadana
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium">
+            Módulo de Evaluación de Calidad
+          </p>
+        </div>
+      </div>
+
+      <!-- Indicador discreto de pasos + botón de estadísticas -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <div class="hidden sm:flex items-center gap-2 text-xs font-semibold text-slate-500 bg-slate-100 px-3.5 py-2 rounded-full">
+          <span id="step-indicator-text">Paso 1 de 2</span>
+        </div>
+
+        <!-- Botón discreto de estadísticas -->
+        <button
+          id="open-stats-btn"
+          type="button"
+          title="Ver estadísticas"
+          aria-label="Abrir resumen de estadísticas"
+          class="p-3 rounded-2xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 active:bg-blue-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal del Tótem -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex items-center justify-center">
+
+    <!-- ==================== PASO 1: SELECCIÓN DE OFICINA ==================== -->
+    <section id="step-1" class="w-full step-fade">
+      <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-100 mb-4">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+          Tu opinión nos ayuda a mejorar
+        </span>
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+          ¿A qué oficina fuiste hoy?
+        </h2>
+        <p class="mt-3 text-base sm:text-lg text-slate-600">
+          Toca el botón de la oficina donde recibiste atención para continuar.
+        </p>
+      </div>
+
+      <!-- Cuadrícula de 6 oficinas -->
+      <div id="offices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <!-- Generado dinámicamente por JS -->
+      </div>
+    </section>
+
+    <!-- ==================== PASO 2: CALIFICACIÓN CON 5 ESTRELLAS ==================== -->
+    <section id="step-2" class="w-full max-w-3xl mx-auto hidden">
+      <div class="bg-white rounded-3xl shadow-kiosk border border-slate-200/80 p-6 sm:p-10 lg:p-12 text-center">
+
+        <!-- Oficina seleccionada -->
+        <div class="inline-flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-slate-100 border border-slate-200 mb-6">
+          <span id="selected-office-icon" class="flex items-center justify-center"></span>
+          <div class="text-left">
+            <p class="text-[11px] uppercase tracking-wider font-bold text-slate-500">Oficina seleccionada</p>
+            <p id="selected-office-name" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">—</p>
+          </div>
+        </div>
+
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          ¿Cómo calificarías la atención recibida?
+        </h2>
+        <p class="mt-2.5 text-base sm:text-lg text-slate-600">
+          Toca una estrella para valorar tu experiencia.
+        </p>
+
+        <!-- Contenedor de 5 estrellas interactivas -->
+        <div id="stars-container" class="flex items-center justify-center gap-2 sm:gap-5 my-8 sm:my-10" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
+          <!-- Generado dinámicamente por JS -->
+        </div>
+
+        <!-- Etiqueta descriptiva dinámica -->
+        <div class="h-14 flex items-center justify-center mb-6 sm:mb-8">
+          <span id="rating-label" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-lg sm:text-xl font-bold bg-slate-100 text-slate-500 transition-all duration-200">
+            Selecciona una calificación
+          </span>
+        </div>
+
+        <!-- Botones de acción: Volver y Enviar -->
+        <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-center gap-3.5 sm:gap-5">
+          <button
+            id="back-btn"
+            type="button"
+            class="w-full sm:w-auto min-w-[180px] px-7 py-4 sm:py-5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-bold text-lg flex items-center justify-center gap-2.5 transition-all focus:outline-none focus:ring-4 focus:ring-slate-200"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            Volver
+          </button>
+
+          <button
+            id="submit-btn"
+            type="button"
+            disabled
+            class="w-full sm:w-auto min-w-[240px] px-8 py-4 sm:py-5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-lg flex items-center justify-center gap-2.5 shadow-lg shadow-blue-600/20 disabled:shadow-none transition-all focus:outline-none focus:ring-4 focus:ring-blue-500/30"
+          >
+            <span>Enviar evaluación</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PASO 3: PANTALLA DE AGRADECIMIENTO ==================== -->
+    <section id="step-3" class="w-full max-w-2xl mx-auto hidden">
+      <div class="bg-white rounded-3xl shadow-kiosk border border-slate-200/80 p-8 sm:p-12 text-center">
+        <!-- Ícono de éxito -->
+        <div class="w-24 h-24 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-6 shadow-inner">
+          <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+          </svg>
+        </div>
+
+        <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+          ¡Gracias por tu opinión!
+        </h2>
+        <p class="mt-4 text-base sm:text-xl text-slate-600 max-w-md mx-auto">
+          Tu evaluación para <strong id="thankyou-office" class="text-slate-900">—</strong> fue registrada con éxito.
+        </p>
+
+        <!-- Barra de progreso de reinicio automático -->
+        <div class="mt-10 max-w-md mx-auto">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500 mb-2">
+            <span>Listo para el siguiente ciudadano</span>
+            <span id="countdown-text">Reiniciando en 4s</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="reset-progress-bar" class="h-full bg-emerald-500 rounded-full progress-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <button
+          id="restart-now-btn"
+          type="button"
+          class="mt-8 px-6 py-3 rounded-xl text-sm font-bold text-blue-600 hover:bg-blue-50 active:bg-blue-100 transition-colors"
+        >
+          Volver al inicio ahora
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página discreto -->
+  <footer class="w-full py-4 px-4 text-center text-xs text-slate-400">
+    Tótem interactivo de evaluación ciudadana • Sus respuestas son anónimas
+  </footer>
+
+  <!-- ==================== MODAL DE ESTADÍSTICAS ==================== -->
+  <div id="stats-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title">
+    <!-- Fondo oscuro con desenfoque -->
+    <div id="stats-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"></div>
+
+    <!-- Tarjeta del modal -->
+    <div class="relative z-10 w-full max-w-3xl max-h-[90vh] bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden step-fade">
+      <!-- Encabezado del modal -->
+      <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="stats-modal-title" class="text-lg sm:text-xl font-extrabold text-slate-900">
+              Resumen de Evaluaciones
+            </h3>
+            <p class="text-xs text-slate-500">Datos almacenados localmente en este dispositivo</p>
+          </div>
+        </div>
+        <button
+          id="close-stats-btn"
+          type="button"
+          class="p-2.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors"
+          aria-label="Cerrar modal"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Cuerpo del modal con scroll si es necesario -->
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- Tarjetas de resumen global -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-5 rounded-2xl bg-blue-50 border border-blue-100">
+            <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Total de evaluaciones</p>
+            <p id="stats-total-count" class="text-4xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-amber-50 border border-amber-100">
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-600">Promedio general</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <p id="stats-overall-avg" class="text-4xl font-extrabold text-slate-900">0.0</p>
+              <span class="text-sm font-semibold text-amber-600">/ 5.0 ★</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose por oficina -->
+        <div>
+          <h4 class="text-sm font-bold text-slate-700 mb-3">Resultados por oficina</h4>
+          <div id="stats-offices-list" class="space-y-3">
+            <!-- Generado dinámicamente por JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Pie del modal: Exportar CSV y Reiniciar datos -->
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <!-- Confirmación en línea para evitar window.confirm() -->
+        <div id="reset-confirm-group" class="flex items-center gap-2">
+          <button
+            id="ask-reset-data-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+            </svg>
+            Reiniciar datos
+          </button>
+
+          <div id="confirm-reset-actions" class="hidden items-center gap-2">
+            <span class="text-xs font-bold text-rose-700">¿Seguro?</span>
+            <button
+              id="confirm-reset-yes-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition-colors"
+            >
+              Sí, borrar todo
+            </button>
+            <button
+              id="confirm-reset-no-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition-colors"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+
+        <button
+          id="export-csv-btn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Exportar CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso flotante (Toast) para mensajes breves -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+    Mensaje
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN Y DATOS
+    // =========================================================================
+    const STORAGE_KEY = 'totem_municipal_evaluaciones_v1';
+    const RESET_DURATION_MS = 4000; // 4 segundos en pantalla de agradecimiento
+
+    // Las 6 oficinas municipales con ortografía corregida e íconos SVG limpios
+    const OFFICES = [
+      {
+        id: 'tributacion',
+        name: 'Tributación',
+        description: 'Impuestos, arbitrios y pagos',
+        colorBg: 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white',
+        borderHover: 'hover:border-blue-400',
+        icon: `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14.25l6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185ZM9.75 9h.008v.008H9.75V9Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 4.5h.008v.008h-.008V13.5Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>`
+      },
+      {
+        id: 'catastro',
+        name: 'Catastro',
+        description: 'Planos, predios y numeración',
+        colorBg: 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white',
+        borderHover: 'hover:border-indigo-400',
+        icon: `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z" /></svg>`
+      },
+      {
+        id: 'desarrollo-urbano',
+        name: 'Desarrollo Urbano',
+        description: 'Licencias de obra y zonificación',
+        colorBg: 'bg-amber-50 text-amber-600 group-hover:bg-amber-500 group-hover:text-white',
+        borderHover: 'hover:border-amber-400',
+        icon: `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z" /></svg>`
+      },
+      {
+        id: 'gestion-ambiental',
+        name: 'Gestión Ambiental',
+        description: 'Áreas verdes y limpieza pública',
+        colorBg: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white',
+        borderHover: 'hover:border-emerald-400',
+        icon: `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" /></svg>`
+      },
+      {
+        id: 'desarrollo-economico',
+        name: 'Desarrollo Económico',
+        description: 'Licencias, comercio y empleo',
+        colorBg: 'bg-cyan-50 text-cyan-600 group-hover:bg-cyan-600 group-hover:text-white',
+        borderHover: 'hover:border-cyan-400',
+        icon: `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" /></svg>`
+      },
+      {
+        id: 'desarrollo-social',
+        name: 'Desarrollo Social',
+        description: 'Programas sociales y bienestar',
+        colorBg: 'bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white',
+        borderHover: 'hover:border-rose-400',
+        icon: `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" /></svg>`
+      }
+    ];
+
+    // Etiquetas descriptivas para cada nivel de estrella
+    const RATING_META = {
+      1: { label: 'Muy mala', classes: 'bg-rose-100 text-rose-700' },
+      2: { label: 'Mala', classes: 'bg-orange-100 text-orange-700' },
+      3: { label: 'Regular', classes: 'bg-amber-100 text-amber-800' },
+      4: { label: 'Buena', classes: 'bg-lime-100 text-lime-800' },
+      5: { label: 'Excelente', classes: 'bg-emerald-100 text-emerald-700' }
+    };
+
+    // Estado de la aplicación
+    let selectedOffice = null;
+    let selectedRating = 0;
+    let hoveredRating = 0;
+    let resetTimerId = null;
+    let resetIntervalId = null;
+
+    // Referencias del DOM
+    const step1El = document.getElementById('step-1');
+    const step2El = document.getElementById('step-2');
+    const step3El = document.getElementById('step-3');
+    const stepIndicatorText = document.getElementById('step-indicator-text');
+    const officesGridEl = document.getElementById('offices-grid');
+    const selectedOfficeIconEl = document.getElementById('selected-office-icon');
+    const selectedOfficeNameEl = document.getElementById('selected-office-name');
+    const starsContainerEl = document.getElementById('stars-container');
+    const ratingLabelEl = document.getElementById('rating-label');
+    const backBtn = document.getElementById('back-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const thankYouOfficeEl = document.getElementById('thankyou-office');
+    const resetProgressBarEl = document.getElementById('reset-progress-bar');
+    const countdownTextEl = document.getElementById('countdown-text');
+    const restartNowBtn = document.getElementById('restart-now-btn');
+
+    // Modal de estadísticas
+    const openStatsBtn = document.getElementById('open-stats-btn');
+    const closeStatsBtn = document.getElementById('close-stats-btn');
+    const statsBackdrop = document.getElementById('stats-backdrop');
+    const statsModal = document.getElementById('stats-modal');
+    const statsTotalCountEl = document.getElementById('stats-total-count');
+    const statsOverallAvgEl = document.getElementById('stats-overall-avg');
+    const statsOfficesListEl = document.getElementById('stats-offices-list');
+    const exportCsvBtn = document.getElementById('export-csv-btn');
+    const askResetDataBtn = document.getElementById('ask-reset-data-btn');
+    const confirmResetActions = document.getElementById('confirm-reset-actions');
+    const confirmResetYesBtn = document.getElementById('confirm-reset-yes-btn');
+    const confirmResetNoBtn = document.getElementById('confirm-reset-no-btn');
+    const toastEl = document.getElementById('toast');
+
+    // =========================================================================
+    // PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+    function getEvaluations() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        console.error('Error al leer evaluaciones:', error);
+        return [];
+      }
+    }
+
+    function saveEvaluation(office, rating) {
+      try {
+        const list = getEvaluations();
+        list.push({
+          id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          officeId: office.id,
+          officeName: office.name,
+          rating: rating,
+          timestamp: new Date().toISOString()
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (error) {
+        console.error('Error al guardar evaluación:', error);
+      }
+    }
+
+    function clearEvaluations() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (error) {
+        console.error('Error al reiniciar evaluaciones:', error);
+      }
+    }
+
+    // =========================================================================
+    // UTILIDAD DE NOTIFICACIÓN BREVE (TOAST)
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0', 'pointer-events-none');
+      toastEl.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'pointer-events-none');
+        toastEl.classList.remove('opacity-100');
+      }, 2600);
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE OFICINAS (PASO 1)
+    // =========================================================================
+    function renderOffices() {
+      officesGridEl.innerHTML = '';
+      OFFICES.forEach((office) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `group w-full bg-white rounded-3xl p-6 sm:p-7 border-2 border-slate-200/80 ${office.borderHover} shadow-kiosk hover:shadow-kiosk-hover active:scale-[0.98] transition-all duration-200 flex flex-col items-center text-center focus:outline-none focus:ring-4 focus:ring-blue-500/20`;
+        btn.innerHTML = `
+          <div class="w-20 h-20 rounded-2xl ${office.colorBg} flex items-center justify-center transition-colors duration-200 mb-4 shadow-sm">
+            ${office.icon}
+          </div>
+          <span class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+            ${office.name}
+          </span>
+          <span class="mt-1.5 text-sm text-slate-500 font-medium">
+            ${office.description}
+          </span>
+        `;
+        btn.addEventListener('click', () => selectOffice(office));
+        officesGridEl.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE 5 ESTRELLAS (PASO 2)
+    // =========================================================================
+    function renderStars() {
+      starsContainerEl.innerHTML = '';
+      for (let value = 1; value <= 5; value++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'star-btn p-2 sm:p-3 rounded-2xl focus:outline-none focus:ring-4 focus:ring-amber-300/50 text-slate-200';
+        btn.setAttribute('aria-label', `${value} de 5 estrellas: ${RATING_META[value].label}`);
+        btn.dataset.value = value;
+        btn.innerHTML = `
+          <svg class="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2.25l2.917 5.91 6.523.948-4.72 4.6 1.114 6.497L12 17.137l-5.834 3.068 1.114-6.497-4.72-4.6 6.523-.948L12 2.25z" />
+          </svg>
+        `;
+
+        // Eventos táctiles y de cursor
+        btn.addEventListener('mouseenter', () => {
+          hoveredRating = value;
+          updateStarsVisual();
+        });
+        btn.addEventListener('mouseleave', () => {
+          hoveredRating = 0;
+          updateStarsVisual();
+        });
+        btn.addEventListener('click', () => {
+          selectedRating = value;
+          hoveredRating = 0;
+          updateStarsVisual();
+          submitBtn.disabled = false;
+        });
+
+        starsContainerEl.appendChild(btn);
+      }
+      updateStarsVisual();
+    }
+
+    function updateStarsVisual() {
+      const displayValue = hoveredRating || selectedRating;
+      const starButtons = starsContainerEl.querySelectorAll('.star-btn');
+
+      starButtons.forEach((btn) => {
+        const val = Number(btn.dataset.value);
+        if (val <= displayValue) {
+          btn.classList.remove('text-slate-200');
+          btn.classList.add('text-amber-400', 'active');
+        } else {
+          btn.classList.add('text-slate-200');
+          btn.classList.remove('text-amber-400', 'active');
+        }
+      });
+
+      if (displayValue > 0 && RATING_META[displayValue]) {
+        const meta = RATING_META[displayValue];
+        ratingLabelEl.textContent = `${displayValue} ★ — ${meta.label}`;
+        ratingLabelEl.className = `inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-lg sm:text-xl font-bold transition-all duration-200 ${meta.classes}`;
+      } else {
+        ratingLabelEl.textContent = 'Selecciona una calificación';
+        ratingLabelEl.className = 'inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-lg sm:text-xl font-bold bg-slate-100 text-slate-500 transition-all duration-200';
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PASOS
+    // =========================================================================
+    function showStep(stepNumber) {
+      step1El.classList.add('hidden');
+      step2El.classList.add('hidden');
+      step3El.classList.add('hidden');
+
+      if (stepNumber === 1) {
+        step1El.classList.remove('hidden');
+        step1El.classList.remove('step-fade');
+        void step1El.offsetWidth;
+        step1El.classList.add('step-fade');
+        stepIndicatorText.textContent = 'Paso 1 de 2';
+      } else if (stepNumber === 2) {
+        step2El.classList.remove('hidden');
+        step2El.classList.remove('step-fade');
+        void step2El.offsetWidth;
+        step2El.classList.add('step-fade');
+        stepIndicatorText.textContent = 'Paso 2 de 2';
+      } else if (stepNumber === 3) {
+        step3El.classList.remove('hidden');
+        step3El.classList.remove('step-fade');
+        void step3El.offsetWidth;
+        step3El.classList.add('step-fade');
+        stepIndicatorText.textContent = 'Completado';
+      }
+    }
+
+    function selectOffice(office) {
+      selectedOffice = office;
+      selectedRating = 0;
+      hoveredRating = 0;
+      submitBtn.disabled = true;
+
+      selectedOfficeNameEl.textContent = office.name;
+      selectedOfficeIconEl.innerHTML = `<div class="w-10 h-10 rounded-xl ${office.colorBg.split(' group-hover')[0]} flex items-center justify-center scale-75">${office.icon}</div>`;
+
+      updateStarsVisual();
+      showStep(2);
+    }
+
+    function submitEvaluation() {
+      if (!selectedOffice || selectedRating < 1) return;
+
+      saveEvaluation(selectedOffice, selectedRating);
+      thankYouOfficeEl.textContent = selectedOffice.name;
+      showStep(3);
+      startResetCountdown();
+    }
+
+    function stopResetTimers() {
+      clearTimeout(resetTimerId);
+      clearInterval(resetIntervalId);
+      resetTimerId = null;
+      resetIntervalId = null;
+    }
+
+    function startResetCountdown() {
+      stopResetTimers();
+      const startTime = Date.now();
+      resetProgressBarEl.style.width = '100%';
+      countdownTextEl.textContent = `Reiniciando en ${Math.ceil(RESET_DURATION_MS / 1000)}s`;
+
+      resetIntervalId = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, RESET_DURATION_MS - elapsed);
+        const percent = (remaining / RESET_DURATION_MS) * 100;
+        resetProgressBarEl.style.width = `${percent}%`;
+        countdownTextEl.textContent = `Reiniciando en ${Math.ceil(remaining / 1000)}s`;
+      }, 100);
+
+      resetTimerId = setTimeout(() => {
+        resetKiosk();
+      }, RESET_DURATION_MS);
+    }
+
+    function resetKiosk() {
+      stopResetTimers();
+      selectedOffice = null;
+      selectedRating = 0;
+      hoveredRating = 0;
+      submitBtn.disabled = true;
+      showStep(1);
+    }
+
+    // =========================================================================
+    // MODAL DE ESTADÍSTICAS, EXPORTACIÓN CSV Y REINICIO
+    // =========================================================================
+    function renderStats() {
+      const data = getEvaluations();
+      const total = data.length;
+      const sumAll = data.reduce((acc, item) => acc + Number(item.rating || 0), 0);
+      const overallAvg = total > 0 ? (sumAll / total).toFixed(1) : '0.0';
+
+      statsTotalCountEl.textContent = total;
+      statsOverallAvgEl.textContent = overallAvg;
+
+      statsOfficesListEl.innerHTML = '';
+
+      OFFICES.forEach((office) => {
+        const officeVotes = data.filter((item) => item.officeId === office.id);
+        const count = officeVotes.length;
+        const avg = count > 0
+          ? officeVotes.reduce((acc, item) => acc + Number(item.rating || 0), 0) / count
+          : 0;
+        const barWidth = (avg / 5) * 100;
+
+        const row = document.createElement('div');
+        row.className = 'p-4 rounded-2xl border border-slate-200 bg-white flex flex-col gap-2';
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-bold text-slate-900 text-sm sm:text-base">${office.name}</span>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                ${count} ${count === 1 ? 'voto' : 'votos'}
+              </span>
+              <span class="text-sm font-extrabold text-amber-600 min-w-[46px] text-right">
+                ${count > 0 ? avg.toFixed(1) : '—'} ★
+              </span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: ${barWidth}%;"></div>
+          </div>
+        `;
+        statsOfficesListEl.appendChild(row);
+      });
+    }
+
+    function openStatsModal() {
+      // Pausar cuenta regresiva si está en la pantalla de agradecimiento
+      hideResetConfirmation();
+      renderStats();
+      statsModal.classList.remove('hidden');
+      statsModal.classList.add('flex');
+    }
+
+    function closeStatsModal() {
+      statsModal.classList.add('hidden');
+      statsModal.classList.remove('flex');
+      hideResetConfirmation();
+    }
+
+    function showResetConfirmation() {
+      askResetDataBtn.classList.add('hidden');
+      confirmResetActions.classList.remove('hidden');
+      confirmResetActions.classList.add('flex');
+    }
+
+    function hideResetConfirmation() {
+      confirmResetActions.classList.add('hidden');
+      confirmResetActions.classList.remove('flex');
+      askResetDataBtn.classList.remove('hidden');
+    }
+
+    function exportToCSV() {
+      const data = getEvaluations();
+      if (data.length === 0) {
+        showToast('No hay evaluaciones para exportar.');
+        return;
+      }
+
+      const headers = ['ID', 'Oficina', 'Calificación', 'Etiqueta', 'Fecha y Hora (ISO)'];
+      const rows = data.map((item) => {
+        const label = RATING_META[item.rating] ? RATING_META[item.rating].label : '';
+        return [
+          `"${String(item.id).replace(/"/g, '""')}"`,
+          `"${String(item.officeName).replace(/"/g, '""')}"`,
+          item.rating,
+          `"${label}"`,
+          `"${item.timestamp}"`
+        ].join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+
+      link.href = url;
+      link.setAttribute('download', `evaluaciones_totem_${dateStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('Archivo CSV descargado.');
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS INICIALES
+    // =========================================================================
+    backBtn.addEventListener('click', () => showStep(1));
+    submitBtn.addEventListener('click', submitEvaluation);
+    restartNowBtn.addEventListener('click', resetKiosk);
+
+    openStatsBtn.addEventListener('click', openStatsModal);
+    closeStatsBtn.addEventListener('click', closeStatsModal);
+    statsBackdrop.addEventListener('click', closeStatsModal);
+    exportCsvBtn.addEventListener('click', exportToCSV);
+
+    askResetDataBtn.addEventListener('click', showResetConfirmation);
+    confirmResetNoBtn.addEventListener('click', hideResetConfirmation);
+    confirmResetYesBtn.addEventListener('click', () => {
+      clearEvaluations();
+      renderStats();
+      hideResetConfirmation();
+      showToast('Datos reiniciados correctamente.');
+    });
+
+    // Inicializar la interfaz
+    renderOffices();
+    renderStars();
+  </script>
+</body>
+</html>
