@@ -18,7 +18,7 @@
       --err: #f87171;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
@@ -329,8 +329,12 @@
         tipo: "tipo_alerta",
         precision: "precision_m",
         fecha: "fecha_hora",
-        telefono: "telefono"
+        telefono: "telefono",
+        lat: "lat",
+        lon: "lon"
       },
+      // Cambia a true solo si en tu FeatureServer 'lat' y 'lon' son campos de texto (String)
+      coordsAsText: false,
       valorTipo: "ALERTA_RAPIDA"
     };
 
@@ -492,11 +496,18 @@
         throw new Error("Número de celular no registrado.");
       }
 
+      const latStr = Number(coords.lat).toFixed(6);
+      const lonStr = Number(coords.lng).toFixed(6);
+      const latValue = CONFIG.coordsAsText ? latStr : Number(latStr);
+      const lonValue = CONFIG.coordsAsText ? lonStr : Number(lonStr);
+
       const attributes = {
         [CONFIG.fields.tipo]: CONFIG.valorTipo,
         [CONFIG.fields.precision]: Math.round(coords.acc),
         [CONFIG.fields.fecha]: Date.now(),
-        [CONFIG.fields.telefono]: phoneValue
+        [CONFIG.fields.telefono]: phoneValue,
+        [CONFIG.fields.lat]: latValue,
+        [CONFIG.fields.lon]: lonValue
       };
 
       const feature = {
