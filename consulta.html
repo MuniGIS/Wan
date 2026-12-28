@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de Trámite — Municipalidad de Wanchaq</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 660px;
+      margin: 28px auto 48px;
+      padding: 0 16px;
+      color: #102a2c;
+      background: #f7faf9;
+    }
+
+    .header-muni {
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      border-radius: 16px;
+      background: linear-gradient(120deg, #072227 0%, #0b393c 65%, #0e4c49 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(7, 34, 39, 0.16);
+    }
+
+    .titulo-muni { margin: 0; font-size: 22px; font-weight: 800; }
+    .subtitulo-muni { margin: 4px 0 0; font-size: 13.5px; color: #b7d7d5; }
+
+    .card {
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px solid #dfe7e6;
+      box-shadow: 0 2px 10px rgba(16, 42, 44, 0.04);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5d5;
+      background: #f2f7f6;
+      color: #102a2c;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .tab-btn.activa {
+      background: #0b393c;
+      color: #ffffff;
+      border-color: #0b393c;
+    }
+
+    .campo { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; }
+    input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+      font-size: 14.5px;
+      border: 1px solid #cbd5d5;
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    button.enviar {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      background: #0b393c;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    button.enviar:hover { background: #0e4c49; }
+    button.enviar:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .oculto { display: none; }
+
+    .resultados {
+      margin-top: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .item-tramite {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f2f7f6;
+      border: 1px solid #d7e5e3;
+    }
+
+    .item-tramite p { margin: 5px 0; }
+
+    .aprobado-box {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      border: 1px solid #86efac;
+      color: #14532d;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .obs-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #7c2d12;
+    }
+
+    .subsanar-form {
+      margin-top: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eef2f2;
+    }
+
+    .estado-PENDIENTE { background: #fef3c7; color: #92400e; }
+    .estado-EN_ATENCION { background: #dbeafe; color: #1e40af; }
+    .estado-OBSERVADO { background: #ffedd5; color: #9a3412; }
+    .estado-APROBADO { background: #dcfce7; color: #166534; }
+    .estado-RECHAZADO { background: #fee2e2; color: #991b1b; }
+
+    .err { color: #b42318; margin-top: 12px; font-size: 14px; }
+    .ok { color: #0a7a33; margin-top: 12px; font-size: 14px; font-weight: 600; }
+    .volver { display: inline-block; margin-top: 16px; color: #0b393c; font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="header-muni">
+    <h1 class="titulo-muni">Municipalidad de Wanchaq</h1>
+    <p class="subtitulo-muni">Consulta del Estado de Trámite Catastral</p>
+  </header>
+
+  <section class="card">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn activa" id="tab-exp" role="tab" aria-selected="true">
+        Expediente + DNI
+      </button>
+      <button type="button" class="tab-btn" id="tab-dni" role="tab" aria-selected="false">
+        Olvidé mi N° Expediente (DNI + Celular)
+      </button>
+    </div>
+
+    <form id="form-expediente">
+      <div class="campo">
+        <label for="codigo">N.° de Expediente</label>
+        <input type="text" id="codigo" placeholder="Ej. EXP-1-2026-MDW" required />
+      </div>
+
+      <div class="campo">
+        <label for="dni-exp">DNI (8 dígitos)</label>
+        <input
+          type="text"
+          id="dni-exp"
+          maxlength="8"
+          inputmode="numeric"
+          oninput="this.value = this.value.replace(/\D/g, '').slice(0, 8)"
+          required
+        />
+      </div>
+
+      <button type="submit" class="enviar" id="btn-exp">Consultar estado</button>
+    </form>
+
+    <form id="form-dni" class="oculto">
+      <div class="campo">
+        <label for="dni-busqueda">DNI (8 dígitos)</label>
+        <input
+          type="text"
+          id="dni-busqueda"
+          maxlength="8"
+          inputmode="numeric"
+          oninput="this.value = this.value.replace(/\D/g, '').slice(0, 8)"
+          required
+        />
+      </div>
+
+      <div class="campo">
+        <label for="celular-busqueda">Celular registrado (9 dígitos)</label>
+        <input
+          type="text"
+          id="celular-busqueda"
+          maxlength="9"
+          inputmode="numeric"
+          oninput="this.value = this.value.replace(/\D/g, '').slice(0, 9)"
+          required
+        />
+      </div>
+
+      <button type="submit" class="enviar" id="btn-dni">Buscar mis trámites</button>
+    </form>
+
+    <div id="error" class="err"></div>
+    <div id="estado-msg" class="ok"></div>
+    <div id="resultados" class="resultados"></div>
+
+    <a class="volver" href="./tramites.html">← Volver al formulario de solicitud</a>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://cfkwqkdqmkavddczaudd.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Cq0ujTTYynSPm_3DEPnuIQ_nv8Q_8pv";
+    const BUCKET = "tramites_pdf";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const ETIQUETAS = {
+      pdf_solicitud: "Solicitud",
+      pdf_dni: "DNI",
+      pdf_plano: "Plano",
+      pdf_memoria: "Memoria",
+      pdf_pago: "Comprobante de pago",
+      fuhu: "Formulario FUHU",
+      plano_lote_subdividir: "Plano de Lote a Subdividir",
+      plano_subdivision: "Plano de Subdivisión",
+      fue: "Formulario FUE",
+      plano_arquitectura: "Plano de Arquitectura",
+      plano_seguridad: "Plano de Seguridad",
+      pago_comision_tecnica: "Pago de Comisión Técnica"
+    };
+
+    const tabExp = document.getElementById("tab-exp");
+    const tabDni = document.getElementById("tab-dni");
+    const formExp = document.getElementById("form-expediente");
+    const formDni = document.getElementById("form-dni");
+    const errorDiv = document.getElementById("error");
+    const estadoMsgDiv = document.getElementById("estado-msg");
+    const resultadosDiv = document.getElementById("resultados");
+
+    let ultimoDniConsulta = "";
+
+    function limpiarSalida() {
+      errorDiv.textContent = "";
+      estadoMsgDiv.textContent = "";
+      resultadosDiv.innerHTML = "";
+    }
+
+    function escHtml(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function claseEstado(estado) {
+      const limpio = String(estado || "PENDIENTE")
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, "_");
+      return `estado-${limpio}`;
+    }
+
+    function parsearCamposObs(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw.map(String);
+      if (typeof raw === "string") {
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.map(String) : [];
+        } catch {
+          return [];
+        }
+      }
+      return [];
+    }
+
+    function cambiarPestana(modo) {
+      limpiarSalida();
+      const esExp = modo === "exp";
+      tabExp.classList.toggle("activa", esExp);
+      tabDni.classList.toggle("activa", !esExp);
+      tabExp.setAttribute("aria-selected", String(esExp));
+      tabDni.setAttribute("aria-selected", String(!esExp));
+      formExp.classList.toggle("oculto", !esExp);
+      formDni.classList.toggle("oculto", esExp);
+    }
+
+    tabExp.addEventListener("click", () => cambiarPestana("exp"));
+    tabDni.addEventListener("click", () => cambiarPestana("dni"));
+
+    function renderTramites(lista, dniContexto = "") {
+      resultadosDiv.innerHTML = lista.map((item, idx) => {
+        const fechaReg = item.fecha_registro
+          ? new Date(item.fecha_registro).toLocaleString("es-PE", { timeZone: "America/Lima" })
+          : "—";
+        const fechaAct = item.fecha_actualizacion
+          ? new Date(item.fecha_actualizacion).toLocaleString("es-PE", { timeZone: "America/Lima" })
+          : "Sin cambios";
+        const estadoTxt = String(item.estado || "PENDIENTE").trim().toUpperCase();
+        const camposObs = parsearCamposObs(item.campos_observados);
+
+        let bloqueAprobado = "";
+        if (estadoTxt === "APROBADO") {
+          bloqueAprobado = `
+            <div class="aprobado-box">
+              Estimado Vecino, apersonarse al Edificio Municipal a presentar su expediente impreso y asi culminar con la Aprobacion de su tramite.
+            </div>
+          `;
+        }
+
+        let bloqueObs = "";
+        if (estadoTxt === "OBSERVADO") {
+          const inputsHtml = camposObs.length
+            ? camposObs.map((clave) => `
+                <div class="campo">
+                  <label for="file-${idx}-${escHtml(clave)}">${escHtml(ETIQUETAS[clave] || clave)} (PDF)</label>
+                  <input type="file" id="file-${idx}-${escHtml(clave)}" data-campo="${escHtml(clave)}" accept="application/pdf" />
+                </div>
+              `).join("")
+            : `<p style="font-size:13.5px;">No se especificaron documentos puntuales; coordine con mesa de partes.</p>`;
+
+          const puedeSubsanarDirecto = Boolean(dniContexto);
+
+          bloqueObs = `
+            <div class="obs-box">
+              <p><strong>Observación:</strong> ${escHtml(item.observacion || "Sin detalle registrado.")}</p>
+              ${puedeSubsanarDirecto ? `
+                <form class="subsanar-form" data-codigo="${escHtml(item.codigo_expediente || "")}" data-dni="${escHtml(dniContexto)}">
+                  ${inputsHtml}
+                  ${camposObs.length ? `<button type="submit" class="enviar">Enviar subsanación</button>` : ""}
+                </form>
+              ` : `
+                <p style="font-size:13px;">Para subir archivos corregidos, consulta en la pestaña <strong>Expediente + DNI</strong>.</p>
+              `}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="item-tramite">
+            <p><strong>Expediente:</strong> ${escHtml(item.codigo_expediente || "—")}</p>
+            <p><strong>Trámite:</strong> ${escHtml(item.tipo_tramite || "—")}</p>
+            <p><strong>Fecha de registro:</strong> ${escHtml(fechaReg)}</p>
+            <p><strong>Última actualización:</strong> ${escHtml(fechaAct)}</p>
+            <p><strong>Estado actual:</strong> <span class="badge ${claseEstado(estadoTxt)}">${escHtml(estadoTxt)}</span></p>
+            ${bloqueAprobado}
+            ${bloqueObs}
+          </div>
+        `;
+      }).join("");
+    }
+
+    resultadosDiv.addEventListener("submit", async (e) => {
+      const form = e.target.closest(".subsanar-form");
+      if (!form) return;
+      e.preventDefault();
+
+      errorDiv.textContent = "";
+      estadoMsgDiv.textContent = "";
+
+      const codigo = form.dataset.codigo;
+      const dni = form.dataset.dni;
+      const inputs = [...form.querySelectorAll('input[type="file"]')];
+      const seleccionados = inputs.filter((inp) => inp.files && inp.files.length > 0);
+
+      if (!seleccionados.length) {
+        errorDiv.textContent = "Selecciona al menos un archivo PDF observado para subsanar.";
+        return;
+      }
+
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = "Subiendo...";
+
+      try {
+        const rutasSubidas = {};
+        const stamp = Date.now();
+
+        for (const inp of seleccionados) {
+          const archivo = inp.files[0];
+          const campo = inp.dataset.campo;
+          const ruta = `subsanaciones/${codigo}/${campo}_${stamp}.pdf`;
+
+          const { error: upErr } = await sb.storage.from(BUCKET).upload(ruta, archivo, {
+            contentType: "application/pdf",
+            upsert: false
+          });
+          if (upErr) throw new Error(`Error al subir ${ETIQUETAS[campo] || campo}: ${upErr.message}`);
+          rutasSubidas[campo] = ruta;
+        }
+
+        const { data, error: rpcErr } = await sb.rpc("subsanar_tramite_observado", {
+          p_codigo: codigo,
+          p_dni: dni,
+          p_archivos: rutasSubidas
+        });
+
+        if (rpcErr) throw new Error(rpcErr.message);
+        if (!data || !data.ok) throw new Error(data?.error || "No se pudo registrar la subsanación.");
+
+        estadoMsgDiv.textContent = `Subsanación enviada para ${codigo}. El trámite pasó a EN ATENCION.`;
+        document.getElementById("codigo").value = codigo;
+        document.getElementById("dni-exp").value = dni;
+        formExp.requestSubmit();
+      } catch (err) {
+        errorDiv.textContent = err.message || "Error al enviar la subsanación.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Enviar subsanación";
+      }
+    });
+
+    formExp.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      limpiarSalida();
+
+      const codigo = document.getElementById("codigo").value.trim();
+      const dni = document.getElementById("dni-exp").value.trim();
+
+      if (dni.length !== 8) {
+        errorDiv.textContent = "Ingrese un DNI válido de 8 dígitos.";
+        return;
+      }
+
+      const btn = document.getElementById("btn-exp");
+      btn.disabled = true;
+
+      try {
+        const { data, error } = await sb.rpc("consultar_tramite_expediente", {
+          p_codigo: codigo,
+          p_dni: dni
+        });
+
+        if (error) {
+          errorDiv.textContent = error.message || "No se pudo realizar la consulta.";
+          return;
+        }
+
+        const rows = Array.isArray(data) ? data : [];
+        if (!rows.length) {
+          errorDiv.textContent = "No se encontró un trámite con ese expediente y DNI.";
+          return;
+        }
+
+        ultimoDniConsulta = dni;
+        renderTramites(rows, ultimoDniConsulta);
+      } catch {
+        errorDiv.textContent = "Error de conexión con Supabase.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    formDni.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      limpiarSalida();
+
+      const dni = document.getElementById("dni-busqueda").value.trim();
+      const celular = document.getElementById("celular-busqueda").value.trim();
+
+      if (dni.length !== 8 || celular.length !== 9) {
+        errorDiv.textContent = "Ingrese un DNI de 8 dígitos y un celular de 9 dígitos.";
+        return;
+      }
+
+      const btn = document.getElementById("btn-dni");
+      btn.disabled = true;
+
+      try {
+        const { data, error } = await sb.rpc("consultar_tramites_dni_celular", {
+          p_dni: dni,
+          p_celular: celular
+        });
+
+        if (error) {
+          errorDiv.textContent = error.message || "No se encontraron trámites.";
+          return;
+        }
+
+        const rows = Array.isArray(data) ? data : [];
+        if (!rows.length) {
+          errorDiv.textContent = "No se encontraron trámites para ese DNI y celular.";
+          return;
+        }
+
+        ultimoDniConsulta = "";
+        renderTramites(rows, ultimoDniConsulta);
+      } catch {
+        errorDiv.textContent = "Error de conexión con Supabase.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
