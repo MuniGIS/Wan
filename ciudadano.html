@@ -48,7 +48,7 @@
             letter-spacing: -0.01em;
         }
 
-        /* Banner de advertencia para WebView de Facebook / Instagram */
+        /* Banner de advertencia para WebView de Facebook / Instagram (oculto por defecto) */
         .aviso-webview {
             display: none;
             background-color: #fffbeb;
@@ -366,10 +366,10 @@
             <h1>Reporte Ciudadano</h1>
         </div>
 
-        <!-- Aviso automático si el usuario abre desde Facebook / Instagram / Messenger -->
+        <!-- Solo se muestra cuando falla el GPS dentro del navegador de Facebook / Instagram -->
         <div id="aviso-webview" class="aviso-webview" role="alert">
-            <strong>Estás viendo esto dentro de Facebook / Instagram</strong>
-            El navegador interno de la app suele bloquear el GPS. Para enviar tu ubicación exacta, abre este enlace en <b>Chrome o Safari</b> (menú <code>⋮</code> / <code>⋯</code> → <i>Abrir en el navegador</i>).
+            <strong>El GPS no respondió dentro de Facebook / Instagram</strong>
+            Para enviar tu ubicación exacta, abre este enlace en <b>Chrome o Safari</b> (menú <code>⋮</code> / <code>⋯</code> → <i>Abrir en el navegador</i>).
             <div class="acciones-webview">
                 <a id="btn-abrir-chrome" href="#" class="btn-webview btn-chrome">🌐 Intentar abrir en Chrome</a>
                 <button type="button" class="btn-webview btn-copiar" onclick="copiarEnlace()">📋 Copiar enlace</button>
@@ -547,6 +547,26 @@
             return `intent://${sinProtocolo}#Intent;scheme=https;package=com.android.chrome;end`;
         }
 
+        function activarBannerSiAplica(err) {
+            const msg = (err && err.message) ? err.message.toLowerCase() : "";
+            const esErrorGPS = msg.includes("gps") || msg.includes("ubicación") || msg.includes("geolocalización");
+            if (esErrorGPS && detectarWebViewSocial()) {
+                const aviso = document.getElementById("aviso-webview");
+                const btnChrome = document.getElementById("btn-abrir-chrome");
+                aviso.classList.add("visible");
+                if (/Android/i.test(navigator.userAgent || "")) {
+                    btnChrome.href = construirIntentChrome();
+                    btnChrome.style.display = "inline-flex";
+                } else {
+                    btnChrome.style.display = "none";
+                }
+            }
+        }
+
+        function ocultarBannerWebView() {
+            document.getElementById("aviso-webview").classList.remove("visible");
+        }
+
         async function copiarEnlace() {
             const url = window.location.href;
             try {
@@ -565,21 +585,6 @@
                 mostrarMensaje(`Copia manualmente este enlace: ${url}`, "estado-cargando");
             }
         }
-
-        (function initWebViewBanner() {
-            if (detectarWebViewSocial()) {
-                const aviso = document.getElementById("aviso-webview");
-                const btnChrome = document.getElementById("btn-abrir-chrome");
-                aviso.classList.add("visible");
-
-                const esAndroid = /Android/i.test(navigator.userAgent || "");
-                if (esAndroid) {
-                    btnChrome.href = construirIntentChrome();
-                } else {
-                    btnChrome.style.display = "none";
-                }
-            }
-        })();
 
         function obtenerMensajeExito(categoria) {
             return MENSAJES_POR_CATEGORIA[categoria] || MENSAJE_EXITO_POR_DEFECTO;
@@ -621,6 +626,7 @@
             const imgPreview = document.getElementById("preview-foto");
             imgPreview.src = "";
             imgPreview.style.display = "none";
+            ocultarBannerWebView();
         }
 
         function mostrarMensaje(texto, tipo) {
@@ -678,6 +684,7 @@
                 latCapturada = pos.coords.latitude;
                 lonCapturada = pos.coords.longitude;
                 precisionCapturada = Math.round(pos.coords.accuracy);
+                ocultarBannerWebView();
 
                 document.getElementById("resumen-seleccion").textContent =
                     `Categoría: ${categoria} • GPS listo (±${precisionCapturada}m)`;
@@ -688,6 +695,7 @@
                 document.getElementById("resumen-seleccion").textContent =
                     `Categoría: ${categoria} • GPS pendiente`;
                 mostrarMensaje(err.message, "estado-error");
+                activarBannerSiAplica(err);
             } finally {
                 bloquearControles(false);
             }
@@ -728,6 +736,7 @@
                     latCapturada = pos.coords.latitude;
                     lonCapturada = pos.coords.longitude;
                     precisionCapturada = Math.round(pos.coords.accuracy);
+                    ocultarBannerWebView();
                 }
 
                 const nombreIngresado = document.getElementById("input-nombre").value.trim();
@@ -787,6 +796,7 @@
                 }
             } catch (error) {
                 mostrarMensaje(error.message || "❌ Error de conexión con ArcGIS Online.", "estado-error");
+                activarBannerSiAplica(error);
                 console.error(error);
             } finally {
                 bloquearControles(false);
