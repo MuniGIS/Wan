@@ -12,6 +12,7 @@
             --text-muted: #475569;
             --banner-green: #2e7d32;
             --accent-blue: #1d4ed8;
+            --accent-black: #0f172a;
             --border-light: #cbd5e1;
         }
         * {
@@ -47,20 +48,67 @@
             letter-spacing: -0.01em;
         }
 
+        /* Banner de advertencia para WebView de Facebook / Instagram */
+        .aviso-webview {
+            display: none;
+            background-color: #fffbeb;
+            border-bottom: 2px solid #f59e0b;
+            color: #78350f;
+            padding: 14px 18px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
+        .aviso-webview.visible {
+            display: block;
+        }
+        .aviso-webview strong {
+            display: block;
+            font-size: 0.98rem;
+            color: #92400e;
+            margin-bottom: 4px;
+        }
+        .acciones-webview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .btn-webview {
+            border: none;
+            border-radius: 8px;
+            padding: 9px 13px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-chrome {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+        .btn-copiar {
+            background-color: #ffffff;
+            color: #78350f;
+            border: 1.5px solid #d97706;
+        }
+
         .cuerpo-form {
             padding: 20px 20px 26px;
             display: flex;
             flex-direction: column;
             gap: 16px;
         }
-		
-		.mensaje-titulo {
-			color: var(--accent-black);
-			font-weight: 700;
-			font-size: 0.8rem;
-			line-height: 1.4;
-			text-align: center;
-		}
+
+        .mensaje-titulo {
+            color: var(--accent-black);
+            font-weight: 700;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            text-align: center;
+        }
 
         .mensaje-intro {
             color: var(--accent-blue);
@@ -83,7 +131,6 @@
             margin-top: 2px;
         }
 
-        /* Cuadrícula de 2 columnas estilo tarjetas */
         .grid-categorias {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -114,23 +161,19 @@
             transform: translateY(-2px);
             box-shadow: 0 6px 14px rgba(15, 23, 42, 0.1);
         }
-
         .tarjeta-cat:active {
             transform: scale(0.98);
         }
-
         .tarjeta-cat:disabled {
             opacity: 0.65;
             cursor: not-allowed;
         }
-
         .tarjeta-cat.seleccionada {
             background-color: var(--bg-suave);
             border-color: var(--color-cat);
             box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-cat) 25%, transparent), 0 8px 16px rgba(15, 23, 42, 0.12);
         }
 
-        /* Colores llamativos por categoría */
         .cat-baches  { --color-cat: #dc2626; --bg-suave: #fef2f2; }
         .cat-basura  { --color-cat: #d97706; --bg-suave: #fffbeb; }
         .cat-areas   { --color-cat: #16a34a; --bg-suave: #f0fdf4; }
@@ -188,7 +231,6 @@
             align-items: center;
             justify-content: center;
         }
-
         .ilustracion-cat svg {
             width: 32px;
             height: 32px;
@@ -286,16 +328,9 @@
             box-shadow: 0 5px 12px rgba(27, 94, 32, 0.28);
             transition: transform 0.12s, opacity 0.2s;
         }
-        .btn-reportar:hover {
-            filter: brightness(1.04);
-        }
-        .btn-reportar:active {
-            transform: scale(0.98);
-        }
-        .btn-reportar:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+        .btn-reportar:hover { filter: brightness(1.04); }
+        .btn-reportar:active { transform: scale(0.98); }
+        .btn-reportar:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .resumen-seleccion {
             font-size: 0.84rem;
@@ -318,16 +353,9 @@
         .estado-error { background-color: #fee2e2; color: #b91c1c; display: block !important; }
 
         @media (max-width: 420px) {
-            .grid-categorias {
-                gap: 10px;
-            }
-            .tarjeta-cat {
-                padding: 10px 10px 14px;
-                min-height: 114px;
-            }
-            .etiqueta-cat {
-                font-size: 0.85rem;
-            }
+            .grid-categorias { gap: 10px; }
+            .tarjeta-cat { padding: 10px 10px 14px; min-height: 114px; }
+            .etiqueta-cat { font-size: 0.85rem; }
         }
     </style>
 </head>
@@ -337,12 +365,22 @@
         <div class="banner-superior">
             <h1>Reporte Ciudadano</h1>
         </div>
-		<img src="https://MuniGIS.github.io/Wan/imagenes/LogoWanchaq.png" alt="Logo Wanchaq" style="display: block; margin: 0 auto; max-width: 50%; height: auto;">
+
+        <!-- Aviso automático si el usuario abre desde Facebook / Instagram / Messenger -->
+        <div id="aviso-webview" class="aviso-webview" role="alert">
+            <strong>Estás viendo esto dentro de Facebook / Instagram</strong>
+            El navegador interno de la app suele bloquear el GPS. Para enviar tu ubicación exacta, abre este enlace en <b>Chrome o Safari</b> (menú <code>⋮</code> / <code>⋯</code> → <i>Abrir en el navegador</i>).
+            <div class="acciones-webview">
+                <a id="btn-abrir-chrome" href="#" class="btn-webview btn-chrome">🌐 Intentar abrir en Chrome</a>
+                <button type="button" class="btn-webview btn-copiar" onclick="copiarEnlace()">📋 Copiar enlace</button>
+            </div>
+        </div>
+
+        <img src="https://MuniGIS.github.io/Wan/imagenes/LogoWanchaq.png" alt="Logo Wanchaq" style="display: block; margin: 12px auto 0; max-width: 50%; height: auto;">
+
         <main class="cuerpo-form">
-			<p class="mensaje-titulo">
-                Gestion 2027-2030
-            </p>
-			
+            <p class="mensaje-titulo">Gestion 2027-2030</p>
+
             <p class="mensaje-intro">
                 Con tu participación nos ayudas a identificar los diversos problemas que se presentan en nuestro distrito.
             </p>
@@ -352,7 +390,6 @@
                 <p class="subtitulo-campo">Selecciona el tipo de reporte que desea realizar</p>
 
                 <div class="grid-categorias">
-                    <!-- 1. Baches en la via -->
                     <button type="button" class="tarjeta-cat cat-baches" onclick="seleccionarCategoria(this, 'Baches en Vias')">
                         <div class="cabecera-tarjeta">
                             <span class="circulo-check"></span>
@@ -367,7 +404,6 @@
                         </div>
                     </button>
 
-                    <!-- 2. Acumulacion de Basura -->
                     <button type="button" class="tarjeta-cat cat-basura" onclick="seleccionarCategoria(this, 'Acumulacion de Basura')">
                         <div class="cabecera-tarjeta">
                             <span class="circulo-check"></span>
@@ -383,7 +419,6 @@
                         </div>
                     </button>
 
-                    <!-- 3. Areas Verdes descuidadas -->
                     <button type="button" class="tarjeta-cat cat-areas" onclick="seleccionarCategoria(this, 'Areas verdes descuidadas')">
                         <div class="cabecera-tarjeta">
                             <span class="circulo-check"></span>
@@ -399,7 +434,6 @@
                         </div>
                     </button>
 
-                    <!-- 4. Autos mal estacionados -->
                     <button type="button" class="tarjeta-cat cat-autos" onclick="seleccionarCategoria(this, 'Vehiculos estacionados')">
                         <div class="cabecera-tarjeta">
                             <span class="circulo-check"></span>
@@ -415,30 +449,25 @@
                         </div>
                     </button>
 
-                    <!-- 5. Edificacion en construccion -->
-					<button type="button" class="tarjeta-cat cat-cables" onclick="seleccionarCategoria(this, 'Edificacion en construccion')">
-						<div class="cabecera-tarjeta">
-							<span class="circulo-check"></span>
-							<span class="etiqueta-cat">Edificacion en construccion</span>
-						</div>
-						<div class="ilustracion-cat">
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-								<!-- Edificio principal -->
-								<path d="M3 21h18"></path>
-								<path d="M5 21V7l8-4v18"></path>
-								<path d="M19 21V11l-6-4"></path>
-								<!-- Ventanas / niveles -->
-								<path d="M9 9v.01"></path>
-								<path d="M9 13v.01"></path>
-								<path d="M9 17v.01"></path>
-								<!-- Grúa / estructura en obra -->
-								<path d="M17 11V4h4"></path>
-								<path d="M19 4v4"></path>
-							</svg>
-						</div>
-					</button>
+                    <button type="button" class="tarjeta-cat cat-cables" onclick="seleccionarCategoria(this, 'Edificacion en construccion')">
+                        <div class="cabecera-tarjeta">
+                            <span class="circulo-check"></span>
+                            <span class="etiqueta-cat">Edificacion en construccion</span>
+                        </div>
+                        <div class="ilustracion-cat">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M3 21h18"></path>
+                                <path d="M5 21V7l8-4v18"></path>
+                                <path d="M19 21V11l-6-4"></path>
+                                <path d="M9 9v.01"></path>
+                                <path d="M9 13v.01"></path>
+                                <path d="M9 17v.01"></path>
+                                <path d="M17 11V4h4"></path>
+                                <path d="M19 4v4"></path>
+                            </svg>
+                        </div>
+                    </button>
 
-                    <!-- 6. Calles oscuras -->
                     <button type="button" class="tarjeta-cat cat-oscuras" onclick="seleccionarCategoria(this, 'Calles oscuras')">
                         <div class="cabecera-tarjeta">
                             <span class="circulo-check"></span>
@@ -455,7 +484,6 @@
                 </div>
             </div>
 
-            <!-- Fotografía -->
             <div class="panel-bloque">
                 <p class="texto-contacto">Fotografía del incidente<span class="asterisco">*</span></p>
                 <div class="fila-foto">
@@ -468,7 +496,6 @@
                 <img id="preview-foto" alt="Vista previa de la foto">
             </div>
 
-            <!-- Referencia de ubicación + Datos de contacto -->
             <div class="panel-bloque">
                 <p class="texto-contacto">Si quieres que te informemos del estado de tu reporte dejanos tus datos</p>
                 <input type="text" id="input-nombre" class="campo-input" placeholder="Nombres">
@@ -490,7 +517,7 @@
         const CAMPO_FECHA = "fecha_registro";
         const CAMPO_NOMBRE = "nombres";
         const CAMPO_CELULAR = "celular";
-        const CAMPO_REFERENCIA = "referencia_ubicacion"; // Crea este campo en tu capa si quieres guardarlo
+        const CAMPO_REFERENCIA = "referencia_ubicacion";
 
         const MENSAJES_POR_CATEGORIA = {
             "Baches en Vias": "MUCHAS GRACIAS POR TU PARTICIPACION, ATENDEREMOS TU REPORTE MAXIMO EN 7 DIAS HABILES",
@@ -508,6 +535,51 @@
         let lonCapturada = null;
         let precisionCapturada = null;
         let archivoFotoSeleccionado = null;
+
+        function detectarWebViewSocial() {
+            const ua = navigator.userAgent || navigator.vendor || window.opera || "";
+            return /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger/i.test(ua);
+        }
+
+        function construirIntentChrome() {
+            const urlActual = window.location.href;
+            const sinProtocolo = urlActual.replace(/^https?:\/\//i, "");
+            return `intent://${sinProtocolo}#Intent;scheme=https;package=com.android.chrome;end`;
+        }
+
+        async function copiarEnlace() {
+            const url = window.location.href;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(url);
+                } else {
+                    const tmp = document.createElement("textarea");
+                    tmp.value = url;
+                    document.body.appendChild(tmp);
+                    tmp.select();
+                    document.execCommand("copy");
+                    document.body.removeChild(tmp);
+                }
+                mostrarMensaje("✅ Enlace copiado. Pégalo en Chrome o Safari para usar el GPS.", "estado-exito");
+            } catch (_) {
+                mostrarMensaje(`Copia manualmente este enlace: ${url}`, "estado-cargando");
+            }
+        }
+
+        (function initWebViewBanner() {
+            if (detectarWebViewSocial()) {
+                const aviso = document.getElementById("aviso-webview");
+                const btnChrome = document.getElementById("btn-abrir-chrome");
+                aviso.classList.add("visible");
+
+                const esAndroid = /Android/i.test(navigator.userAgent || "");
+                if (esAndroid) {
+                    btnChrome.href = construirIntentChrome();
+                } else {
+                    btnChrome.style.display = "none";
+                }
+            }
+        })();
 
         function obtenerMensajeExito(categoria) {
             return MENSAJES_POR_CATEGORIA[categoria] || MENSAJE_EXITO_POR_DEFECTO;
@@ -573,9 +645,15 @@
                     (posicion) => resolve(posicion),
                     (error) => {
                         let msg = "No se pudo obtener la ubicación.";
-                        if (error.code === 1) msg = "⚠️ Debes permitir el acceso al GPS en tu celular.";
-                        if (error.code === 2) msg = "⚠️ Señal GPS no disponible.";
-                        if (error.code === 3) msg = "⚠️ Tiempo de espera agotado buscando GPS.";
+                        if (error.code === 1) {
+                            msg = detectarWebViewSocial()
+                                ? "⚠️ Facebook bloqueó el GPS. Toca 'Copiar enlace' arriba y ábrelo en Chrome o Safari."
+                                : "⚠️ Debes permitir el acceso al GPS en tu celular.";
+                        } else if (error.code === 2) {
+                            msg = "⚠️ Señal GPS no disponible.";
+                        } else if (error.code === 3) {
+                            msg = "⚠️ Tiempo de espera agotado buscando GPS.";
+                        }
                         reject(new Error(msg));
                     },
                     {
@@ -633,7 +711,6 @@
                 mostrarMensaje("⚠️ Primero elige una categoría arriba.", "estado-error");
                 return;
             }
-
             if (!archivoFotoSeleccionado) {
                 mostrarMensaje("⚠️ La fotografía del incidente es obligatoria. Toma o elige una foto antes de reportar.", "estado-error");
                 return;
@@ -682,9 +759,7 @@
 
                 const respuesta = await fetch(`${FEATURE_LAYER_URL}/addFeatures`, {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded"
-                    },
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
                     body: formData.toString()
                 });
 
